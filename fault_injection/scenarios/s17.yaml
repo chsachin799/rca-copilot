@@ -1,0 +1,16 @@
+id: s17
+fault_type: bad_config_commit
+service: checkout
+injected_change:
+  services.checkout.pool_size: 2
+  services.checkout.error_rate: 0.1
+  services.checkout.added_latency_ms: 200
+expected_root_cause: Bad config commit reduced checkout pool_size to 2, added 10%
+  error rate and 200ms latency, causing cascading failures
+root_cause_category: bad_config_commit
+expected_runbook_id: rb-bad-config-commit
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: hard
+affected_service: checkout
+expected_runbook: rb-bad-config-commit

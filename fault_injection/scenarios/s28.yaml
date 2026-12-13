@@ -1,0 +1,15 @@
+id: s28
+fault_type: memory_leak
+service: payment
+injected_change:
+  services.payment.memory_leak_mb: 75
+  services.inventory.error_rate: 0.02
+expected_root_cause: Payment service memory leak of 75MB with inventory errors as
+  distractor, causing intermittent OOM
+root_cause_category: memory_leak
+expected_runbook_id: rb-memory-leak
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: hard
+affected_service: payment
+expected_runbook: rb-memory-leak

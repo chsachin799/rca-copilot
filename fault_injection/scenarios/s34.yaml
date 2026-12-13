@@ -1,0 +1,15 @@
+id: s34
+fault_type: bad_deploy
+service: checkout
+affected_service: checkout
+injected_change:
+  services.checkout.bad_dependency_url: http://bad-payment:8000
+  services.checkout.deploy_version: v2.1.0-bad
+expected_root_cause: Bad deploy commit (v2.1.0-bad) pointed checkout payment URL to
+  non-existent http://bad-payment:8000, causing 502 downstream errors
+root_cause_category: bad_deploy
+expected_runbook_id: rb-bad-deploy
+expected_runbook: rb-bad-deploy
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: medium

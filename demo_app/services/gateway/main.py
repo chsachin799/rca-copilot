@@ -44,23 +44,14 @@ register_common_routes_and_middleware(app, SERVICE_NAME, logger, watcher)
 @app.post("/checkout")
 async def checkout(request: Request) -> dict:
     trace_id = getattr(request.state, "trace_id", "-")
-    try:
-        await apply_fault_switches(watcher.current)
-    except RuntimeError as exc:
-        log_event(
-            logger,
-            logging.ERROR,
-            str(exc),
-            trace_id=trace_id,
-            config_version=watcher.config_version,
-        )
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    await apply_fault_switches(watcher.current, has_http_downstream=True)
 
+    target_url = watcher.current.bad_dependency_url or CHECKOUT_URL
     body = await request.json()
     assert http_client is not None
     try:
         resp = await http_client.post(
-            f"{CHECKOUT_URL}/process",
+            f"{target_url}/process",
             json=body,
             headers={"X-Trace-Id": trace_id},
         )
@@ -71,6 +62,7 @@ async def checkout(request: Request) -> dict:
             f"checkout upstream error: {exc}",
             trace_id=trace_id,
             config_version=watcher.config_version,
+            target_url=target_url,
         )
         raise HTTPException(status_code=502, detail=f"checkout unreachable: {exc}") from exc
 

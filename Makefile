@@ -23,7 +23,7 @@ revert:
 	$(PYTHON) -m fault_injection.injector revert $(SCENARIO)
 
 record:
-	@echo "TODO(Phase 1): record live snapshot for $(SCENARIO) into evals/replay/"
+	$(PYTHON) -m scripts.record_replay --scenario $(SCENARIO)
 
 eval-replay:
 	@echo "TODO(Phase 3): python -m evals.run_eval --mode replay --split dev"

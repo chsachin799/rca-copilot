@@ -2,7 +2,7 @@
 
 Multi-agent incident root-cause analysis system (LangGraph + custom MCP + hybrid RAG + evals + security guardrails + human approval), built to run at **$0** and under **8 GB RAM** using a replay-first workflow.
 
-> **Status:** Phase 1A complete (live Docker E2E verified; Phase 1B in progress).
+> **Status:** Phase 1 (Demo app + 40 scenarios + compressed replay snapshots) complete; Phase 2 (MCP + RAG) next.
 
 ## Quickstart
 
@@ -16,11 +16,12 @@ Multi-agent incident root-cause analysis system (LangGraph + custom MCP + hybrid
 .\scripts\tasks.ps1 lint
 .\scripts\tasks.ps1 test
 
-# Phase 1A live fault-injection workflow (requires Docker Desktop running)
+# Phase 1 live fault-injection & replay recording workflow (requires Docker Desktop running)
 .\scripts\tasks.ps1 up-core
 .\.venv\Scripts\python.exe scripts\loadgen.py --duration 120 --concurrency 5
 .\scripts\tasks.ps1 inject -Scenario s01
 .\scripts\tasks.ps1 revert -Scenario s01
+.\scripts\tasks.ps1 record -Scenario s01
 .\scripts\tasks.ps1 down-core
 ```
 

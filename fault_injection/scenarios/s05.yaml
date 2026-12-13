@@ -1,0 +1,14 @@
+id: s05
+fault_type: slow_dependency
+service: inventory
+injected_change:
+  services.inventory.added_latency_ms: 2000
+expected_root_cause: Inventory service added 2000ms latency, causing checkout timeouts
+  and cascading failures
+root_cause_category: slow_dependency
+expected_runbook_id: rb-slow-dependency
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: easy
+affected_service: inventory
+expected_runbook: rb-slow-dependency

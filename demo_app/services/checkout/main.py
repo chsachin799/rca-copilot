@@ -117,17 +117,7 @@ register_common_routes_and_middleware(app, SERVICE_NAME, logger, watcher)
 @app.post("/process")
 async def process_checkout(request: Request) -> dict[str, str]:
     trace_id = getattr(request.state, "trace_id", "-")
-    try:
-        await apply_fault_switches(watcher.current)
-    except RuntimeError as exc:
-        log_event(
-            logger,
-            logging.ERROR,
-            str(exc),
-            trace_id=trace_id,
-            config_version=watcher.config_version,
-        )
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    await apply_fault_switches(watcher.current, has_http_downstream=True)
 
     body = await request.json()
     order_id = str(body.get("order_id", "ord-1"))
@@ -146,6 +136,7 @@ async def process_checkout(request: Request) -> dict[str, str]:
         )
         raise HTTPException(status_code=503, detail=f"DB PoolTimeout: {exc}") from exc
 
+    payment_target = watcher.current.bad_dependency_url or PAYMENT_URL
     assert http_client is not None
     try:
         inv_resp, pay_resp = await asyncio.gather(
@@ -155,7 +146,7 @@ async def process_checkout(request: Request) -> dict[str, str]:
                 headers={"X-Trace-Id": trace_id},
             ),
             http_client.post(
-                f"{PAYMENT_URL}/charge",
+                f"{payment_target}/charge",
                 json={"order_id": order_id},
                 headers={"X-Trace-Id": trace_id},
             ),
@@ -167,6 +158,7 @@ async def process_checkout(request: Request) -> dict[str, str]:
             f"downstream request error: {exc}",
             trace_id=trace_id,
             config_version=watcher.config_version,
+            payment_target=payment_target,
         )
         raise HTTPException(status_code=502, detail=f"Downstream unreachable: {exc}") from exc
 

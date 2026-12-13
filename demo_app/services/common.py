@@ -1,4 +1,4 @@
-"""Shared logging, Prometheus metrics, trace propagation, and config hot-reload."""
+"""Shared logging, Prometheus metrics, trace propagation, fault switches, and config hot-reload."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import random
+import threading
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -18,11 +19,13 @@ from typing import Any
 
 import yaml
 from fastapi import FastAPI, Request, Response
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel
 
 LOG_MAX_BYTES = 20 * 1024 * 1024  # 20 MB cap per service
 LOG_BACKUP_COUNT = 1
+MAX_MEMORY_LEAK_MB = 96  # Hard cap strictly below 128m container mem_limit
 
 HTTP_REQUESTS_TOTAL = Counter(
     "http_requests_total",
@@ -40,6 +43,20 @@ HTTP_REQUEST_DURATION_SECONDS = Histogram(
     ["service", "method", "path"],
     buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0),
 )
+SIMULATED_MEMORY_LEAK_BYTES = Gauge(
+    "simulated_memory_leak_bytes",
+    "Bounded memory currently held by simulated leak fault switch",
+    ["service"],
+)
+
+
+class FaultSwitchError(RuntimeError):
+    """Controlled fault raised by active fault switches and rendered as HTTP 5xx."""
+
+    def __init__(self, message: str, *, status_code: int = 500, error_type: str = "FaultError"):
+        super().__init__(message)
+        self.status_code = status_code
+        self.error_type = error_type
 
 
 class ServiceFaultConfig(BaseModel):
@@ -48,10 +65,44 @@ class ServiceFaultConfig(BaseModel):
     pool_size: int = 5
     added_latency_ms: int = 0
     error_rate: float = 0.0
-    # Phase 1B stubs (not active in Phase 1A)
     crash: bool = False
     memory_leak_mb: int = 0
     bad_dependency_url: str = ""
+    deploy_version: str = "v1.0.0"
+
+
+class BoundedMemoryLeaker:
+    """Allocates bounded memory up to MAX_MEMORY_LEAK_MB and releases on revert."""
+
+    def __init__(self, service_name: str, hard_cap_mb: int = MAX_MEMORY_LEAK_MB) -> None:
+        self.service_name = service_name
+        self.hard_cap_mb = hard_cap_mb
+        self._lock = threading.Lock()
+        self._allocated_mb = 0
+        self._buffer: bytearray | None = None
+
+    @property
+    def allocated_mb(self) -> int:
+        return self._allocated_mb
+
+    def set_target_mb(self, requested_mb: int) -> int:
+        capped = max(0, min(requested_mb, self.hard_cap_mb))
+        with self._lock:
+            if capped == self._allocated_mb:
+                return capped
+            if capped == 0:
+                self._buffer = None
+                self._allocated_mb = 0
+                SIMULATED_MEMORY_LEAK_BYTES.labels(service=self.service_name).set(0)
+                return 0
+            buf = bytearray(capped * 1024 * 1024)
+            # Touch one byte per 4 KiB page so RSS reflects the bounded allocation
+            for offset in range(0, len(buf), 4096):
+                buf[offset] = 1
+            self._buffer = buf
+            self._allocated_mb = capped
+            SIMULATED_MEMORY_LEAK_BYTES.labels(service=self.service_name).set(len(buf))
+            return capped
 
 
 class JsonLineFormatter(logging.Formatter):
@@ -157,12 +208,15 @@ class ConfigWatcher:
         logger: logging.Logger,
         poll_interval_s: float = 2.0,
         on_reload: Callable[[ServiceFaultConfig, str], None] | None = None,
+        manage_memory_leak: bool = True,
     ) -> None:
         self.service_name = service_name
         self.config_path = Path(config_path)
         self.logger = logger
         self.poll_interval_s = poll_interval_s
         self.on_reload = on_reload
+        self.manage_memory_leak = manage_memory_leak
+        self.leaker = BoundedMemoryLeaker(service_name)
 
         self.current: ServiceFaultConfig = ServiceFaultConfig()
         self.config_version: str = "unknown"
@@ -195,7 +249,23 @@ class ConfigWatcher:
             pool_size=new_cfg.pool_size,
             added_latency_ms=new_cfg.added_latency_ms,
             error_rate=new_cfg.error_rate,
+            crash=new_cfg.crash,
+            memory_leak_mb=new_cfg.memory_leak_mb,
+            bad_dependency_url=new_cfg.bad_dependency_url,
+            deploy_version=new_cfg.deploy_version,
         )
+        if self.manage_memory_leak:
+            allocated = self.leaker.set_target_mb(new_cfg.memory_leak_mb)
+            if allocated > 0:
+                log_event(
+                    self.logger,
+                    logging.WARNING,
+                    "bounded memory leak active",
+                    config_version=new_version,
+                    requested_mb=new_cfg.memory_leak_mb,
+                    allocated_mb=allocated,
+                    hard_cap_mb=self.leaker.hard_cap_mb,
+                )
         if self.on_reload is not None:
             self.on_reload(new_cfg, new_version)
         return True
@@ -227,22 +297,42 @@ class ConfigWatcher:
             except asyncio.CancelledError:
                 pass
             self._task = None
+        self.leaker.set_target_mb(0)
 
 
-async def apply_fault_switches(cfg: ServiceFaultConfig) -> None:
-    """Apply Phase 1A switches (added_latency_ms, error_rate); Phase 1B switches are stubs."""
-    # TODO(Phase 1B): implement crash, memory_leak_mb (bounded), and bad_dependency_url
+async def apply_fault_switches(
+    cfg: ServiceFaultConfig,
+    *,
+    has_http_downstream: bool = False,
+) -> None:
+    """Apply all Phase 1A + 1B fault switches consistently."""
     if cfg.crash:
-        pass  # TODO(Phase 1B): controlled crash
-    if cfg.memory_leak_mb > 0:
-        pass  # TODO(Phase 1B): bounded allocation capped below container mem_limit
-    if cfg.bad_dependency_url:
-        pass  # TODO(Phase 1B): override downstream dependency URL
-
+        raise FaultSwitchError(
+            "service down: simulated crash active",
+            status_code=503,
+            error_type="ServiceDownError",
+        )
+    if cfg.memory_leak_mb >= 64:
+        # High bounded leak triggers memory pressure / OOM failure signal even before cgroup OOM
+        raise FaultSwitchError(
+            f"out of memory: bounded leak at {min(cfg.memory_leak_mb, MAX_MEMORY_LEAK_MB)}MB",
+            status_code=503,
+            error_type="MemoryExhaustedError",
+        )
+    if cfg.bad_dependency_url and not has_http_downstream:
+        raise FaultSwitchError(
+            f"bad dependency unreachable: {cfg.bad_dependency_url}",
+            status_code=502,
+            error_type="BadDependencyError",
+        )
     if cfg.added_latency_ms > 0:
         await asyncio.sleep(cfg.added_latency_ms / 1000.0)
     if cfg.error_rate > 0.0 and random.random() < cfg.error_rate:
-        raise RuntimeError(f"Injected fault error (error_rate={cfg.error_rate})")
+        raise FaultSwitchError(
+            f"Injected fault error (error_rate={cfg.error_rate})",
+            status_code=500,
+            error_type="InjectedFaultError",
+        )
 
 
 def register_common_routes_and_middleware(
@@ -251,7 +341,21 @@ def register_common_routes_and_middleware(
     logger: logging.Logger,
     watcher: ConfigWatcher,
 ) -> None:
-    """Attach trace_id propagation, Prometheus metrics, /health, and /metrics."""
+    """Attach trace_id propagation, fault handler, Prometheus metrics, /health, and /metrics."""
+
+    @app.exception_handler(FaultSwitchError)
+    async def fault_switch_handler(request: Request, exc: FaultSwitchError) -> JSONResponse:
+        trace_id = getattr(request.state, "trace_id", "-")
+        log_event(
+            logger,
+            logging.ERROR,
+            str(exc),
+            trace_id=trace_id,
+            config_version=watcher.config_version,
+            error_type=exc.error_type,
+            deploy_version=watcher.current.deploy_version,
+        )
+        return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
 
     @app.middleware("http")
     async def observability_middleware(
@@ -324,8 +428,25 @@ def register_common_routes_and_middleware(
             )
 
     @app.get("/health")
-    async def health() -> dict[str, str]:
-        return {"status": "ok", "service": service_name, "config_version": watcher.config_version}
+    async def health() -> JSONResponse:
+        if watcher.current.crash:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "status": "down",
+                    "service": service_name,
+                    "config_version": watcher.config_version,
+                },
+            )
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "ok",
+                "service": service_name,
+                "config_version": watcher.config_version,
+                "deploy_version": watcher.current.deploy_version,
+            },
+        )
 
     @app.get("/metrics")
     async def metrics() -> Response:

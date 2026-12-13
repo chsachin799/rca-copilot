@@ -1,0 +1,15 @@
+id: s21
+fault_type: service_down
+service: checkout
+injected_change:
+  services.checkout.crash: true
+  services.payment.error_rate: 0.02
+expected_root_cause: Checkout service crashed with payment errors as distractor, causing
+  all checkout requests to fail
+root_cause_category: service_down
+expected_runbook_id: rb-service-down
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: checkout
+expected_runbook: rb-service-down

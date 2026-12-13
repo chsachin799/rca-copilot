@@ -1,0 +1,15 @@
+id: s33
+fault_type: slow_dependency
+service: payment
+injected_change:
+  services.payment.added_latency_ms: 2500
+  services.gateway.error_rate: 0.02
+expected_root_cause: Payment service added 2500ms latency with gateway errors as distractor,
+  causing charge timeouts
+root_cause_category: slow_dependency
+expected_runbook_id: rb-slow-dependency
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: hard
+affected_service: payment
+expected_runbook: rb-slow-dependency

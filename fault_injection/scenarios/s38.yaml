@@ -1,0 +1,14 @@
+id: s38
+fault_type: unanswerable
+service: unknown
+affected_service: unknown
+injected_change: {}
+expected_root_cause: 'Insufficient evidence: telemetry gap left no error logs or latency
+  spike in service metrics and no config commit'
+root_cause_category: unknown
+expected_runbook_id: rb-insufficient-evidence
+expected_runbook: rb-insufficient-evidence
+expected_commit: false
+abstain_expected: true
+alert_name: HighLatencyP95
+difficulty: hard

@@ -7,8 +7,8 @@ Repo: https://github.com/chsachin799/rca-copilot
 
 ## Phase tracker
 - [x] Phase 0: Scaffold
-- [ ] Phase 1: Demo app + fault injection + ground truth   <- CURRENT (1A complete, starting 1B)
-- [ ] Phase 2: Custom MCP server + RAG
+- [x] Phase 1: Demo app + fault injection + ground truth
+- [ ] Phase 2: Custom MCP server + RAG   <- CURRENT
 - [ ] Phase 3: Baselines + eval harness
 - [ ] Phase 4: Multi-agent + ablations
 - [ ] Phase 5: Security, approval, optimization
@@ -22,6 +22,9 @@ Repo: https://github.com/chsachin799/rca-copilot
 - Reranker: TBD
 - Phase 1A pool_size & timeout tuning: Set baseline `checkout.pool_size: 10` (`5` on other services) in `demo_app/config_template/services.yaml`; `s01` sets `checkout.pool_size: 1` with `0.2s` DB query (`pg_sleep(0.2)`) and `0.35s` pool timeout so `loadgen.py --concurrency 5` deterministically triggers `PoolTimeout`.
 - Packaging flat-layout fix: Added `[tool.setuptools.packages.find]` to `pyproject.toml` so `pip install -e ".[dev]"` succeeds in CI and local venvs.
+- Phase 1B fault switches: `crash` returns HTTP 503 on `/health` and service endpoints while keeping `ConfigWatcher` alive for clean revert; `BoundedMemoryLeaker` caps allocations at `MAX_MEMORY_LEAK_MB = 96` (below `128m` container `mem_limit`) and triggers `MemoryExhaustedError` at `>=64` MB; `bad_dependency_url` overrides downstream target URLs on `gateway`/`checkout` (502) and raises `BadDependencyError` on leaf services; `deploy_version` logged on reload/errors.
+- Scenarios & split: 40 scenarios (`s01`–`s40`) covering all 8 `RootCauseCategory` fault types plus 4 `unanswerable` (`unknown`) abstention scenarios, stratified 20 `dev` / 20 `test` in `evals/splits.yaml`.
+- Replay snapshots: Recorded all 40 live scenarios into compressed `evals/replay/<id>.json.gz` (~181 KiB total) with `evals/replay_loader.py` so Phases 2–6 run offline without Docker.
 
 ## Frozen interfaces (do not change without asking)
 - agents/state.py: `RootCauseCategory`, `EvidenceItem`, `Hypothesis`, `RCAReport`, `IncidentState`
@@ -31,15 +34,17 @@ Repo: https://github.com/chsachin799/rca-copilot
 ## Done so far
 - Phase 0: Git repo initialized, `.gitignore` (with `.env` excluded), directory skeleton, `pyproject.toml` (minimal deps: `pydantic`, `pyyaml`, `ruff`, `pytest`), `.env.example`, `config/limits.yaml`, `Makefile`, `scripts/tasks.ps1`, `docker-compose.core.yml`, `.github/workflows/ci.yml`, `README.md`, `docs/FREE_KEYS.md`, frozen interface stubs in `agents/state.py` & `agents/llm.py`, and contract tests in `tests/test_contracts.py`.
 - Phase 1A: Live E2E verified (`s01` `db_pool_exhaustion` injected `318be23` -> `db pool exhausted` 503 errors -> Prometheus `HighErrorRate` + `HighLatencyP95` fired -> Alertmanager webhook saved JSON in `data/alerts/` -> reverted `d537dad` -> `Load finished: ok=76 err=0`). Total live RAM across 8 containers: ~304.4 MiB (<2 GB). Evidence saved in `docs/phase1a_report.md`.
+- Phase 1B: Implemented remaining fault switches (`crash`, bounded `memory_leak_mb` capped at 96 MB, `bad_dependency_url`, `deploy_version`), normalized 40 scenarios (`s01`–`s40`) with 4 unanswerable abstention cases and stratified 20/20 split in `evals/splits.yaml`, recorded all 40 live compressed snapshots to `evals/replay/*.json.gz` (~181 KiB total, Docker memory ~309.5 MiB after full sweep), added `evals/replay_loader.py` and `tests/test_phase1b.py` (`13 passed`, offline with Docker stopped).
 
 ## Known issues / blockers
 (none)
 
 ## Next steps
-1. Phase 1B: Implement remaining fault switches (`crash`, bounded `memory_leak_mb`, `bad_dependency_url`, `service_down`, `slow_dependency`, `bad_deploy`), complete 40 scenarios + dev/test split (`evals/splits.yaml`) + unanswerable abstention scenarios, record compressed replay snapshots into `evals/replay/`, add replay loader + unit test.
+1. Phase 2: Build custom `observability-mcp` server (`query_logs`, `get_metrics`, `get_traces`, `list_alerts`) with live (DuckDB over JSONL + Prometheus) and offline replay (`evals/replay_loader.py`) backends, plus hybrid RAG (pgvector + `rank_bm25` + RRF + cross-encoder reranker) over hand-written runbooks, incidents, and public postmortems.
 
 ## Model log (which model did which phase)
 | Phase | Model used | Notes |
 |---|---|---|
 | Phase 0 | Cline | Scaffold, frozen interface stubs, PowerShell runner, contract tests |
 | Phase 1A | Gemini | Live E2E `s01` verification, `docker stats` (~304 MiB), `docs/phase1a_report.md`, unit tests (`tests/test_phase1a.py`) |
+| Phase 1B | Gemini | Remaining fault switches, 40 scenarios + splits, 40 compressed replay snapshots (`evals/replay/`), replay loader & tests |

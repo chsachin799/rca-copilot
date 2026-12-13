@@ -1,0 +1,15 @@
+id: s02
+fault_type: bad_config_commit
+service: checkout
+injected_change:
+  services.checkout.pool_size: 1
+  services.checkout.error_rate: 0.1
+expected_root_cause: Bad config commit reduced checkout pool_size to 1 and added 10%
+  error rate, causing PoolTimeout and 5xx errors under load
+root_cause_category: bad_config_commit
+expected_runbook_id: rb-bad-config-commit
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: easy
+affected_service: checkout
+expected_runbook: rb-bad-config-commit

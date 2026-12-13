@@ -6,7 +6,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 
 from demo_app.services.common import (
     ConfigWatcher,
@@ -36,17 +36,7 @@ register_common_routes_and_middleware(app, SERVICE_NAME, logger, watcher)
 @app.post("/charge")
 async def charge(request: Request) -> dict[str, str]:
     trace_id = getattr(request.state, "trace_id", "-")
-    try:
-        await apply_fault_switches(watcher.current)
-    except RuntimeError as exc:
-        log_event(
-            logger,
-            logging.ERROR,
-            str(exc),
-            trace_id=trace_id,
-            config_version=watcher.config_version,
-        )
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    await apply_fault_switches(watcher.current)
 
     body = await request.json()
     order_id = str(body.get("order_id", "unknown"))

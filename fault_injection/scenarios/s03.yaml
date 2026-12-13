@@ -1,0 +1,14 @@
+id: s03
+fault_type: service_down
+service: payment
+injected_change:
+  services.payment.crash: true
+expected_root_cause: Payment service crashed (simulated via crash flag), causing downstream
+  checkout failures
+root_cause_category: service_down
+expected_runbook_id: rb-service-down
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: easy
+affected_service: payment
+expected_runbook: rb-service-down

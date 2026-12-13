@@ -1,0 +1,16 @@
+id: s18
+fault_type: bad_config_commit
+service: payment
+injected_change:
+  services.payment.pool_size: 1
+  services.payment.error_rate: 0.05
+  services.payment.added_latency_ms: 100
+expected_root_cause: Bad config commit reduced payment pool_size to 1 with 5% error
+  rate and 100ms latency, causing intermittent failures
+root_cause_category: bad_config_commit
+expected_runbook_id: rb-bad-config-commit
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: hard
+affected_service: payment
+expected_runbook: rb-bad-config-commit

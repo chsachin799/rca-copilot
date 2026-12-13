@@ -1,0 +1,14 @@
+id: s37
+fault_type: unanswerable
+service: unknown
+affected_service: unknown
+injected_change: {}
+expected_root_cause: 'Insufficient evidence: logs show healthy 200 OK traffic and
+  no recent config changes match the transient alert'
+root_cause_category: unknown
+expected_runbook_id: rb-insufficient-evidence
+expected_runbook: rb-insufficient-evidence
+expected_commit: false
+abstain_expected: true
+alert_name: HighErrorRate
+difficulty: hard

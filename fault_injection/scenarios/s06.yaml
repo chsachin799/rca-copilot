@@ -1,0 +1,14 @@
+id: s06
+fault_type: bad_deploy
+service: gateway
+injected_change:
+  services.gateway.bad_dependency_url: http://bad-checkout:8000
+expected_root_cause: Bad deploy changed gateway's checkout dependency URL to a non-existent
+  service, causing 502 errors
+root_cause_category: bad_deploy
+expected_runbook_id: rb-bad-deploy
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: gateway
+expected_runbook: rb-bad-deploy

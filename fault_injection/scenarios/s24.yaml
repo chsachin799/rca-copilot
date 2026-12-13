@@ -1,0 +1,14 @@
+id: s24
+fault_type: memory_leak
+service: payment
+injected_change:
+  services.payment.memory_leak_mb: 150
+expected_root_cause: Payment service memory leak of 150MB causing OOM kills and service
+  instability
+root_cause_category: memory_leak
+expected_runbook_id: rb-memory-leak
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: payment
+expected_runbook: rb-memory-leak

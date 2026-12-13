@@ -1,0 +1,14 @@
+id: s25
+fault_type: memory_leak
+service: inventory
+injected_change:
+  services.inventory.memory_leak_mb: 200
+expected_root_cause: Inventory service memory leak of 200MB causing OOM kills and
+  service instability
+root_cause_category: memory_leak
+expected_runbook_id: rb-memory-leak
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: inventory
+expected_runbook: rb-memory-leak

@@ -1,0 +1,15 @@
+id: s16
+fault_type: bad_config_commit
+service: gateway
+injected_change:
+  services.gateway.error_rate: 0.15
+  services.gateway.added_latency_ms: 500
+expected_root_cause: Bad config commit added 15% error rate and 500ms latency to gateway,
+  causing widespread 5xx errors and latency spike
+root_cause_category: bad_config_commit
+expected_runbook_id: rb-bad-config-commit
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: gateway
+expected_runbook: rb-bad-config-commit

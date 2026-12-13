@@ -1,0 +1,14 @@
+id: s35
+fault_type: high_error_rate_dependency
+service: inventory
+affected_service: inventory
+injected_change:
+  services.inventory.error_rate: 0.45
+expected_root_cause: Inventory service returning 45% 5xx errors, causing checkout
+  failures and HighErrorRate alert
+root_cause_category: dependency_errors
+expected_runbook_id: rb-high-error-rate-dependency
+expected_runbook: rb-high-error-rate-dependency
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: medium

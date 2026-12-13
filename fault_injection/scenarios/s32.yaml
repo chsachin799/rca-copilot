@@ -1,0 +1,15 @@
+id: s32
+fault_type: slow_dependency
+service: inventory
+injected_change:
+  services.inventory.added_latency_ms: 1500
+  services.payment.error_rate: 0.03
+expected_root_cause: Inventory service added 1500ms latency with payment errors as
+  distractor, causing reserve timeouts
+root_cause_category: slow_dependency
+expected_runbook_id: rb-slow-dependency
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: medium
+affected_service: inventory
+expected_runbook: rb-slow-dependency

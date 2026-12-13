@@ -12,3 +12,9 @@ Write in your own words after every phase. This becomes interview gold.
 - What failed:
 - How I fixed it:
 - What I would do differently:
+
+## Phase 1B
+- What I built: Remaining fault switches in `demo_app/services/` (`crash`, `BoundedMemoryLeaker` capped at 96 MB, `bad_dependency_url`, `deploy_version`), 40 stratified scenario YAMLs (`s01`–`s40` across 8 fault types + 4 unanswerable abstention cases) with `evals/splits.yaml` (20 dev / 20 test), `scripts/record_replay.py` to record live compressed snapshots into `evals/replay/*.json.gz` (~181 KiB total), `evals/replay_loader.py`, and offline unit tests in `tests/test_phase1b.py`.
+- What failed:
+- How I fixed it:
+- What I would do differently:

@@ -1,0 +1,14 @@
+id: s39
+fault_type: unanswerable
+service: unknown
+affected_service: unknown
+injected_change: {}
+expected_root_cause: 'Insufficient evidence: upstream client disconnects occurred
+  outside monitored services with zero backend 5xx logs or config diffs'
+root_cause_category: unknown
+expected_runbook_id: rb-insufficient-evidence
+expected_runbook: rb-insufficient-evidence
+expected_commit: false
+abstain_expected: true
+alert_name: HighErrorRate
+difficulty: hard

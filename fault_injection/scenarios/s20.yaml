@@ -1,0 +1,14 @@
+id: s20
+fault_type: service_down
+service: gateway
+injected_change:
+  services.gateway.crash: true
+expected_root_cause: Gateway service crashed (simulated via crash flag), causing all
+  incoming requests to fail
+root_cause_category: service_down
+expected_runbook_id: rb-service-down
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: easy
+affected_service: gateway
+expected_runbook: rb-service-down

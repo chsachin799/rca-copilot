@@ -1,0 +1,15 @@
+id: s15
+fault_type: bad_config_commit
+service: inventory
+injected_change:
+  services.inventory.pool_size: 1
+  services.inventory.added_latency_ms: 1000
+expected_root_cause: Bad config commit reduced inventory pool_size to 1 and added
+  1000ms latency, causing PoolTimeout and cascading latency
+root_cause_category: bad_config_commit
+expected_runbook_id: rb-bad-config-commit
+expected_commit: true
+alert_name: HighLatencyP95
+difficulty: medium
+affected_service: inventory
+expected_runbook: rb-bad-config-commit

@@ -1,0 +1,15 @@
+id: s08
+fault_type: disk_cpu_saturation
+service: checkout
+injected_change:
+  services.checkout.added_latency_ms: 5000
+  services.checkout.error_rate: 0.3
+expected_root_cause: Checkout service experiencing disk/CPU saturation simulated by
+  5000ms added latency and 30% error rate
+root_cause_category: resource_saturation
+expected_runbook_id: rb-disk-cpu-saturation
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: hard
+affected_service: checkout
+expected_runbook: rb-disk-cpu-saturation

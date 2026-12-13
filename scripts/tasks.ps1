@@ -51,7 +51,8 @@ try {
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "record" {
-            Write-Host "TODO(Phase 1): record live snapshot for $Scenario into evals/replay/"
+            & $Python -m scripts.record_replay --scenario $Scenario
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "eval-replay" {
             Write-Host "TODO(Phase 3): run replay evals on dev split"

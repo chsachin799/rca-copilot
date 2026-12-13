@@ -1,0 +1,14 @@
+id: s19
+fault_type: service_down
+service: inventory
+injected_change:
+  services.inventory.crash: true
+expected_root_cause: Inventory service crashed (simulated via crash flag), causing
+  checkout reserve failures
+root_cause_category: service_down
+expected_runbook_id: rb-service-down
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: easy
+affected_service: inventory
+expected_runbook: rb-service-down

@@ -1,0 +1,15 @@
+id: s11
+fault_type: db_pool_exhaustion
+service: checkout
+injected_change:
+  services.checkout.pool_size: 1
+  services.payment.error_rate: 0.05
+expected_root_cause: Checkout service PostgreSQL connection pool size reduced to 1
+  with payment service errors as distractor, causing PoolTimeout under load
+root_cause_category: db_pool_exhaustion
+expected_runbook_id: rb-db-pool-exhaustion
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: checkout
+expected_runbook: rb-db-pool-exhaustion

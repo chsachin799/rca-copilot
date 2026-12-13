@@ -1,0 +1,14 @@
+id: s30
+fault_type: slow_dependency
+service: gateway
+injected_change:
+  services.gateway.added_latency_ms: 1000
+expected_root_cause: Gateway service added 1000ms latency, causing increased response
+  times across all services
+root_cause_category: slow_dependency
+expected_runbook_id: rb-slow-dependency
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: easy
+affected_service: gateway
+expected_runbook: rb-slow-dependency

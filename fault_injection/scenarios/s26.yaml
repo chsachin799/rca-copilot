@@ -1,0 +1,15 @@
+id: s26
+fault_type: memory_leak
+service: gateway
+injected_change:
+  services.gateway.memory_leak_mb: 100
+  services.checkout.error_rate: 0.03
+expected_root_cause: Gateway service memory leak of 100MB with checkout errors as
+  distractor, causing OOM and cascading failures
+root_cause_category: memory_leak
+expected_runbook_id: rb-memory-leak
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: gateway
+expected_runbook: rb-memory-leak

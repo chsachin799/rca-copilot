@@ -49,6 +49,17 @@ def _set_nested_key(data: dict[str, Any], dotted_key: str, value: Any) -> None:
     cur[parts[-1]] = value
 
 
+def _build_inject_commit_message(scenario_id: str, scenario: dict[str, Any]) -> str:
+    """Create a realistic config commit message without leaking non-commit fault labels."""
+    svc = scenario.get("affected_service") or scenario["service"]
+    fault_type = scenario.get("fault_type", "")
+    if scenario.get("expected_commit"):
+        if fault_type == "bad_deploy":
+            return f"deploy({svc}): update {svc} dependency endpoint and release config"
+        return f"chore(config): update {svc} runtime config"
+    return f"chore(sim): apply runtime condition {scenario_id}"
+
+
 def inject_scenario(
     scenario_id: str,
     *,
@@ -61,22 +72,26 @@ def inject_scenario(
     scenario = load_scenario(scenario_id, scenarios_dir=scenarios_dir)
     init_config_repo(config_repo=config_repo, template_file=template_file)
 
-    services_yaml = config_repo / "services.yaml"
-    cfg = yaml.safe_load(services_yaml.read_text(encoding="utf-8")) or {}
-    for dotted_key, val in (scenario.get("injected_change") or {}).items():
-        _set_nested_key(cfg, dotted_key, val)
+    changes = scenario.get("injected_change") or {}
+    if changes:
+        services_yaml = config_repo / "services.yaml"
+        cfg = yaml.safe_load(services_yaml.read_text(encoding="utf-8")) or {}
+        for dotted_key, val in changes.items():
+            _set_nested_key(cfg, dotted_key, val)
 
-    services_yaml.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
-    _run_git(config_repo, "add", "services.yaml")
-    _run_git(
-        config_repo,
-        "commit",
-        "--allow-empty",
-        "-m",
-        f"fault(inject): {scenario_id} - {scenario.get('fault_type')}",
-    )
+        services_yaml.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+        commit_msg = _build_inject_commit_message(scenario_id, scenario)
+        _run_git(config_repo, "add", "services.yaml")
+        _run_git(
+            config_repo,
+            "commit",
+            "--allow-empty",
+            "-m",
+            commit_msg,
+        )
     sha = _run_git(config_repo, "rev-parse", "--short", "HEAD")
 
+    affected_service = scenario.get("affected_service") or scenario["service"]
     runs_dir.mkdir(parents=True, exist_ok=True)
     record = {
         "scenario_id": scenario_id,
@@ -86,7 +101,10 @@ def inject_scenario(
         "config_commit_sha": sha,
         "expected_root_cause": scenario["expected_root_cause"],
         "root_cause_category": scenario["root_cause_category"],
-        "affected_service": scenario["service"],
+        "affected_service": affected_service,
+        "expected_runbook": scenario.get("expected_runbook") or scenario.get("expected_runbook_id"),
+        "expected_commit": bool(scenario.get("expected_commit", False)),
+        "abstain_expected": bool(scenario.get("abstain_expected", False)),
         "alert_name": scenario["alert_name"],
     }
     (runs_dir / f"{scenario_id}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
@@ -105,16 +123,18 @@ def revert_scenario(
     scenario = load_scenario(scenario_id, scenarios_dir=scenarios_dir)
     init_config_repo(config_repo=config_repo, template_file=template_file)
 
-    services_yaml = config_repo / "services.yaml"
-    shutil.copy2(template_file, services_yaml)
-    _run_git(config_repo, "add", "services.yaml")
-    _run_git(
-        config_repo,
-        "commit",
-        "--allow-empty",
-        "-m",
-        f"fault(revert): {scenario_id}",
-    )
+    changes = scenario.get("injected_change") or {}
+    if changes:
+        services_yaml = config_repo / "services.yaml"
+        shutil.copy2(template_file, services_yaml)
+        _run_git(config_repo, "add", "services.yaml")
+        _run_git(
+            config_repo,
+            "commit",
+            "--allow-empty",
+            "-m",
+            f"fault(revert): {scenario_id}",
+        )
     sha = _run_git(config_repo, "rev-parse", "--short", "HEAD")
 
     runs_dir.mkdir(parents=True, exist_ok=True)
@@ -129,7 +149,7 @@ def revert_scenario(
             "reverted_at": datetime.now(UTC).isoformat(),
             "revert_commit_sha": sha,
             "expected_root_cause": scenario["expected_root_cause"],
-            "affected_service": scenario["service"],
+            "affected_service": scenario.get("affected_service") or scenario["service"],
         }
     )
     run_file.write_text(json.dumps(record, indent=2), encoding="utf-8")

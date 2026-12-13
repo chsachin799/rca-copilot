@@ -1,0 +1,15 @@
+id: s22
+fault_type: service_down
+service: payment
+injected_change:
+  services.payment.crash: true
+  services.inventory.added_latency_ms: 100
+expected_root_cause: Payment service crashed with inventory latency as distractor,
+  causing charge failures
+root_cause_category: service_down
+expected_runbook_id: rb-service-down
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: medium
+affected_service: payment
+expected_runbook: rb-service-down

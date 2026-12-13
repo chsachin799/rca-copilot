@@ -1,0 +1,14 @@
+id: s09
+fault_type: db_pool_exhaustion
+service: checkout
+injected_change:
+  services.checkout.pool_size: 2
+expected_root_cause: Checkout service PostgreSQL connection pool size reduced to 2,
+  causing PoolTimeout under moderate concurrent load
+root_cause_category: db_pool_exhaustion
+expected_runbook_id: rb-db-pool-exhaustion
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: easy
+affected_service: checkout
+expected_runbook: rb-db-pool-exhaustion

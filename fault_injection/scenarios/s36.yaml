@@ -1,0 +1,15 @@
+id: s36
+fault_type: disk_cpu_saturation
+service: payment
+affected_service: payment
+injected_change:
+  services.payment.added_latency_ms: 3500
+  services.payment.error_rate: 0.25
+expected_root_cause: Payment service experiencing CPU/disk saturation simulated by
+  3500ms added latency and 25% error rate
+root_cause_category: resource_saturation
+expected_runbook_id: rb-disk-cpu-saturation
+expected_runbook: rb-disk-cpu-saturation
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: hard

@@ -1,0 +1,15 @@
+id: s27
+fault_type: memory_leak
+service: checkout
+injected_change:
+  services.checkout.memory_leak_mb: 50
+  services.payment.added_latency_ms: 200
+expected_root_cause: Checkout service memory leak of 50MB with payment latency as
+  distractor, causing gradual degradation
+root_cause_category: memory_leak
+expected_runbook_id: rb-memory-leak
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: hard
+affected_service: checkout
+expected_runbook: rb-memory-leak

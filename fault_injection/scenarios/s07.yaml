@@ -1,0 +1,14 @@
+id: s07
+fault_type: high_error_rate_dependency
+service: payment
+injected_change:
+  services.payment.error_rate: 0.5
+expected_root_cause: Payment service returning 50% error rate, causing checkout failures
+  and alert
+root_cause_category: dependency_errors
+expected_runbook_id: rb-high-error-rate-dependency
+expected_commit: false
+alert_name: HighErrorRate
+difficulty: easy
+affected_service: payment
+expected_runbook: rb-high-error-rate-dependency

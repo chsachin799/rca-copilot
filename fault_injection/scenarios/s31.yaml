@@ -1,0 +1,15 @@
+id: s31
+fault_type: slow_dependency
+service: checkout
+injected_change:
+  services.checkout.added_latency_ms: 500
+  services.inventory.error_rate: 0.05
+expected_root_cause: Checkout service added 500ms latency with inventory errors as
+  distractor, causing timeout cascade
+root_cause_category: slow_dependency
+expected_runbook_id: rb-slow-dependency
+expected_commit: false
+alert_name: HighLatencyP95
+difficulty: medium
+affected_service: checkout
+expected_runbook: rb-slow-dependency

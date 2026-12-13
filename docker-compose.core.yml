@@ -25,6 +25,7 @@ services:
       context: .
       dockerfile: demo_app/Dockerfile
     container_name: rca-gateway
+    restart: unless-stopped
     command: ["uvicorn", "demo_app.services.gateway.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       RCA_CONFIG_PATH: /config/services.yaml
@@ -45,6 +46,7 @@ services:
       context: .
       dockerfile: demo_app/Dockerfile
     container_name: rca-checkout
+    restart: unless-stopped
     command: ["uvicorn", "demo_app.services.checkout.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       RCA_CONFIG_PATH: /config/services.yaml
@@ -69,6 +71,7 @@ services:
       context: .
       dockerfile: demo_app/Dockerfile
     container_name: rca-payment
+    restart: unless-stopped
     command: ["uvicorn", "demo_app.services.payment.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       RCA_CONFIG_PATH: /config/services.yaml
@@ -83,6 +86,7 @@ services:
       context: .
       dockerfile: demo_app/Dockerfile
     container_name: rca-inventory
+    restart: unless-stopped
     command: ["uvicorn", "demo_app.services.inventory.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       RCA_CONFIG_PATH: /config/services.yaml

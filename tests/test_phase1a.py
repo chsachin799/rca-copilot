@@ -89,15 +89,15 @@ def test_config_watcher_reloads_on_content_hash_only(tmp_path: Path) -> None:
         assert initial_sha != "unknown"
         assert len(reloads) == 1
 
-        # Rewriting identical content with updated mtime must NOT reload
-        raw = services_yaml.read_text(encoding="utf-8")
-        services_yaml.write_text(raw, encoding="utf-8")
+        # Rewriting identical bytes with updated mtime must NOT reload
+        raw_bytes = services_yaml.read_bytes()
+        services_yaml.write_bytes(raw_bytes)
         os.utime(services_yaml, None)
         assert watcher.load_once() is False
         assert len(reloads) == 1
 
         # Changing content and committing in config_repo triggers reload with new SHA
-        data = yaml.safe_load(raw)
+        data = yaml.safe_load(raw_bytes.decode("utf-8"))
         data["services"]["checkout"]["pool_size"] = 2
         services_yaml.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
         subprocess.run(["git", "add", "services.yaml"], cwd=config_repo, check=True)
