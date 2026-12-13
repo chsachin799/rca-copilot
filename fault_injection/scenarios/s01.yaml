@@ -1,0 +1,11 @@
+id: s01
+fault_type: db_pool_exhaustion
+service: checkout
+injected_change:
+  services.checkout.pool_size: 1
+expected_root_cause: "Checkout service PostgreSQL connection pool size reduced to 1, causing PoolTimeout under concurrent load"
+root_cause_category: db_pool_exhaustion
+expected_runbook_id: rb-db-pool-exhaustion
+expected_commit: true
+alert_name: HighErrorRate
+difficulty: easy

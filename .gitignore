@@ -16,6 +16,8 @@ __pycache__/
 
 # Local caches & runtime data
 .cache/
+data/
+demo_app/config_repo/
 *.db
 *.sqlite
 *.sqlite3

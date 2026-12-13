@@ -10,16 +10,17 @@ lint:
 	$(PYTHON) -m ruff check .
 
 up-core:
-	docker compose -f docker-compose.core.yml up -d
+	$(PYTHON) scripts/init_config_repo.py
+	docker compose -f docker-compose.core.yml up -d --build
 
 down-core:
 	docker compose -f docker-compose.core.yml down
 
 inject:
-	@echo "TODO(Phase 1): python -m fault_injection.injector inject $(SCENARIO)"
+	$(PYTHON) -m fault_injection.injector inject $(SCENARIO)
 
 revert:
-	@echo "TODO(Phase 1): python -m fault_injection.injector revert $(SCENARIO)"
+	$(PYTHON) -m fault_injection.injector revert $(SCENARIO)
 
 record:
 	@echo "TODO(Phase 1): record live snapshot for $(SCENARIO) into evals/replay/"

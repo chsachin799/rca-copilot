@@ -1,5 +1,5 @@
 # Lightweight core stack (<2 GB RAM budget; no Loki, Grafana, Qdrant, or self-hosted Langfuse).
-# Services (gateway, checkout, payment, inventory) and Prometheus will be wired in Phase 1.
+# Run `python scripts/init_config_repo.py` (or `inject`) before `up-core` so ./demo_app/config_repo exists.
 
 services:
   postgres:
@@ -16,9 +16,127 @@ services:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rca} -d ${POSTGRES_DB:-rca_copilot}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  gateway:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: rca-gateway
+    command: ["uvicorn", "demo_app.services.gateway.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      RCA_CONFIG_PATH: /config/services.yaml
+      RCA_LOG_DIR: /var/log/rca
+      CHECKOUT_URL: http://checkout:8000
+    ports:
+      - "8000:8000"
+    mem_limit: 128m
+    depends_on:
+      checkout:
+        condition: service_started
+    volumes:
+      - ./demo_app/config_repo:/config:ro
+      - rcalogs:/var/log/rca
+
+  checkout:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: rca-checkout
+    command: ["uvicorn", "demo_app.services.checkout.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      RCA_CONFIG_PATH: /config/services.yaml
+      RCA_LOG_DIR: /var/log/rca
+      PAYMENT_URL: http://payment:8000
+      INVENTORY_URL: http://inventory:8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rca}:${POSTGRES_PASSWORD:-rca}@postgres:5432/${POSTGRES_DB:-rca_copilot}
+    mem_limit: 128m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      payment:
+        condition: service_started
+      inventory:
+        condition: service_started
+    volumes:
+      - ./demo_app/config_repo:/config:ro
+      - rcalogs:/var/log/rca
+
+  payment:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: rca-payment
+    command: ["uvicorn", "demo_app.services.payment.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      RCA_CONFIG_PATH: /config/services.yaml
+      RCA_LOG_DIR: /var/log/rca
+    mem_limit: 128m
+    volumes:
+      - ./demo_app/config_repo:/config:ro
+      - rcalogs:/var/log/rca
+
+  inventory:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: rca-inventory
+    command: ["uvicorn", "demo_app.services.inventory.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      RCA_CONFIG_PATH: /config/services.yaml
+      RCA_LOG_DIR: /var/log/rca
+    mem_limit: 128m
+    volumes:
+      - ./demo_app/config_repo:/config:ro
+      - rcalogs:/var/log/rca
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: rca-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=2h"
+    ports:
+      - "9090:9090"
+    mem_limit: 192m
+    volumes:
+      - ./demo_app/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./demo_app/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+    depends_on:
+      - gateway
+      - checkout
+      - payment
+      - inventory
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: rca-alertmanager
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+    ports:
+      - "9093:9093"
+    mem_limit: 64m
+    volumes:
+      - ./demo_app/prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: rca-api
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      RCA_ALERTS_DIR: /app/data/alerts
+    ports:
+      - "8080:8080"
+    mem_limit: 192m
+    volumes:
+      - ./data:/app/data
 
 volumes:
   pgdata:
+  rcalogs:

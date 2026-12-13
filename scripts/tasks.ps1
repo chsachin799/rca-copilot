@@ -33,7 +33,9 @@ try {
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "up-core" {
-            docker compose -f docker-compose.core.yml up -d
+            & $Python scripts\init_config_repo.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            docker compose -f docker-compose.core.yml up -d --build
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "down-core" {
@@ -41,10 +43,12 @@ try {
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "inject" {
-            Write-Host "TODO(Phase 1): inject scenario $Scenario"
+            & $Python -m fault_injection.injector inject $Scenario
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "revert" {
-            Write-Host "TODO(Phase 1): revert scenario $Scenario"
+            & $Python -m fault_injection.injector revert $Scenario
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "record" {
             Write-Host "TODO(Phase 1): record live snapshot for $Scenario into evals/replay/"

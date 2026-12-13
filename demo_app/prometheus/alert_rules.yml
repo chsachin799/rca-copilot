@@ -1,0 +1,29 @@
+groups:
+  - name: rca-demo-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum by (service) (rate(http_request_errors_total[1m]))
+            /
+            clamp_min(sum by (service) (rate(http_requests_total[1m])), 0.001)
+          ) > 0.10
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate on {{ $labels.service }}"
+          description: "Error rate exceeded 10% for 30s on service {{ $labels.service }}"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service, le) (rate(http_request_duration_seconds_bucket[1m]))
+          ) > 0.8
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency on {{ $labels.service }}"
+          description: "95th percentile latency exceeded 0.8s for 30s on {{ $labels.service }}"

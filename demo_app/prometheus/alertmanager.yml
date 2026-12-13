@@ -1,0 +1,12 @@
+route:
+  receiver: rca-webhook
+  group_by: ["alertname", "service"]
+  group_wait: 5s
+  group_interval: 10s
+  repeat_interval: 1m
+
+receivers:
+  - name: rca-webhook
+    webhook_configs:
+      - url: "http://api:8080/webhook/alert"
+        send_resolved: true

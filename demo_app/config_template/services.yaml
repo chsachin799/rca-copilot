@@ -1,0 +1,39 @@
+# Default fault-switch configuration for RCA Copilot demo services.
+# Copied into runtime git repo demo_app/config_repo/ by scripts/init_config_repo.py.
+
+services:
+  gateway:
+    pool_size: 5
+    added_latency_ms: 0
+    error_rate: 0.0
+    # Phase 1B stubs (not active in Phase 1A)
+    crash: false
+    memory_leak_mb: 0
+    bad_dependency_url: ""
+
+  checkout:
+    pool_size: 10
+    added_latency_ms: 0
+    error_rate: 0.0
+    # Phase 1B stubs (not active in Phase 1A)
+    crash: false
+    memory_leak_mb: 0
+    bad_dependency_url: ""
+
+  payment:
+    pool_size: 5
+    added_latency_ms: 0
+    error_rate: 0.0
+    # Phase 1B stubs (not active in Phase 1A)
+    crash: false
+    memory_leak_mb: 0
+    bad_dependency_url: ""
+
+  inventory:
+    pool_size: 5
+    added_latency_ms: 0
+    error_rate: 0.0
+    # Phase 1B stubs (not active in Phase 1A)
+    crash: false
+    memory_leak_mb: 0
+    bad_dependency_url: ""
