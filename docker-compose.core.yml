@@ -1,0 +1,24 @@
+# Lightweight core stack (<2 GB RAM budget; no Loki, Grafana, Qdrant, or self-hosted Langfuse).
+# Services (gateway, checkout, payment, inventory) and Prometheus will be wired in Phase 1.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rca-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rca}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rca}
+      POSTGRES_DB: ${POSTGRES_DB:-rca_copilot}
+    ports:
+      - "5432:5432"
+    mem_limit: 256m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rca} -d ${POSTGRES_DB:-rca_copilot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

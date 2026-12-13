@@ -1,0 +1,4 @@
+Read docs/prompts/*.md and PROJECT_STATE.md before any task.
+Work only on the phase named in PROJECT_STATE.md. Never fabricate eval numbers.
+After finishing: update PROJECT_STATE.md, run tests, commit, stop.
+Do not change interfaces in agents/state.py, agents/llm.py, mcp_servers/ without asking.

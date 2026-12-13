@@ -1,0 +1,62 @@
+# Free-tier provider limits & budget config (editable; free tiers change often).
+# Only Groq and Gemini are wired in agents/llm.py in Phase 0.
+
+budget:
+  max_usd_per_run: 0.0
+  default_token_budget_per_agent: 4000
+
+providers:
+  groq:
+    enabled: true
+    base_url: "https://api.groq.com/openai/v1"
+    env_key: "GROQ_API_KEY"
+    rpm: 30
+    tpm: 6000
+    daily_requests: 14400
+    models:
+      small: "llama-3.1-8b-instant"
+      large: "llama-3.3-70b-versatile"
+
+  gemini:
+    enabled: true
+    base_url: "https://generativelanguage.googleapis.com/v1beta/openai/"
+    env_key: "GEMINI_API_KEY"
+    rpm: 15
+    tpm: 250000
+    daily_requests: 1500
+    models:
+      small: "gemini-2.5-flash-lite"
+      large: "gemini-2.5-flash"
+
+  # TODO(Phase 3+): Wire OpenRouter :free models in agents/llm.py
+  openrouter:
+    enabled: false
+    base_url: "https://openrouter.ai/api/v1"
+    env_key: "OPENROUTER_API_KEY"
+    rpm: 20
+    tpm: 60000
+    daily_requests: 200
+    models:
+      large: "meta-llama/llama-3.3-70b-instruct:free"
+
+  # TODO(Phase 3+): Wire Cerebras free tier in agents/llm.py
+  cerebras:
+    enabled: false
+    base_url: "https://api.cerebras.ai/v1"
+    env_key: "CEREBRAS_API_KEY"
+    rpm: 30
+    tpm: 60000
+    daily_requests: 14400
+    models:
+      small: "llama3.1-8b"
+
+  # TODO(Phase 3+): Wire NVIDIA NIM free developer tier in agents/llm.py
+  nvidia_nim:
+    enabled: false
+    base_url: "https://integrate.api.nvidia.com/v1"
+    env_key: "NVIDIA_API_KEY"
+    rpm: 40
+    tpm: 60000
+    daily_requests: 1000
+    models:
+      large: "meta/llama-3.3-70b-instruct"

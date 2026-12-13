@@ -1,0 +1,65 @@
+<#
+.SYNOPSIS
+    Windows PowerShell task runner mirroring the Makefile targets.
+.EXAMPLE
+    .\scripts\tasks.ps1 lint
+    .\scripts\tasks.ps1 test
+    .\scripts\tasks.ps1 inject -Scenario s01
+#>
+param(
+    [Parameter(Mandatory = $true, Position = 0)]
+    [ValidateSet("test", "lint", "up-core", "down-core", "inject", "revert", "record", "eval-replay", "ui", "demo")]
+    [string]$Task,
+
+    [string]$Scenario = "s01"
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$Python = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+if (-not (Test-Path $Python)) {
+    $Python = "python"
+}
+
+Push-Location $RepoRoot
+try {
+    switch ($Task) {
+        "test" {
+            & $Python -m pytest -q
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        "lint" {
+            & $Python -m ruff check .
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        "up-core" {
+            docker compose -f docker-compose.core.yml up -d
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        "down-core" {
+            docker compose -f docker-compose.core.yml down
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        "inject" {
+            Write-Host "TODO(Phase 1): inject scenario $Scenario"
+        }
+        "revert" {
+            Write-Host "TODO(Phase 1): revert scenario $Scenario"
+        }
+        "record" {
+            Write-Host "TODO(Phase 1): record live snapshot for $Scenario into evals/replay/"
+        }
+        "eval-replay" {
+            Write-Host "TODO(Phase 3): run replay evals on dev split"
+        }
+        "ui" {
+            Write-Host "TODO(Phase 6): launch Streamlit UI"
+        }
+        "demo" {
+            Write-Host "TODO(Phase 6): launch replay-mode demo"
+        }
+    }
+}
+finally {
+    Pop-Location
+}
