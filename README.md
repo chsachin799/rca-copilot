@@ -2,7 +2,7 @@
 
 Multi-agent incident root-cause analysis system (LangGraph + custom MCP + hybrid RAG + evals + security guardrails + human approval), built to run at **$0** and under **8 GB RAM** using a replay-first workflow.
 
-> **Status:** Phase 1A in progress (demo services, fault injector, alert webhook, and unit tests implemented; live Docker end-to-end verification pending Docker Desktop running).
+> **Status:** Phase 1A complete (live Docker E2E verified; Phase 1B in progress).
 
 ## Quickstart
 

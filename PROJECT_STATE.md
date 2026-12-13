@@ -7,7 +7,7 @@ Repo: https://github.com/chsachin799/rca-copilot
 
 ## Phase tracker
 - [x] Phase 0: Scaffold
-- [ ] Phase 1: Demo app + fault injection + ground truth   <- CURRENT (1A blocked: Docker not running)
+- [ ] Phase 1: Demo app + fault injection + ground truth   <- CURRENT (1A complete, starting 1B)
 - [ ] Phase 2: Custom MCP server + RAG
 - [ ] Phase 3: Baselines + eval harness
 - [ ] Phase 4: Multi-agent + ablations
@@ -30,16 +30,16 @@ Repo: https://github.com/chsachin799/rca-copilot
 
 ## Done so far
 - Phase 0: Git repo initialized, `.gitignore` (with `.env` excluded), directory skeleton, `pyproject.toml` (minimal deps: `pydantic`, `pyyaml`, `ruff`, `pytest`), `.env.example`, `config/limits.yaml`, `Makefile`, `scripts/tasks.ps1`, `docker-compose.core.yml`, `.github/workflows/ci.yml`, `README.md`, `docs/FREE_KEYS.md`, frozen interface stubs in `agents/state.py` & `agents/llm.py`, and contract tests in `tests/test_contracts.py`.
-- Phase 1A (code & unit tests ready, live Docker E2E pending): Implemented `demo_app/services/{gateway,checkout,payment,inventory}` + `common.py` (JSONL logs capped at 20 MB, Prometheus metrics, `X-Trace-Id` propagation, SHA-256 content-hash `ConfigWatcher` polling every 2s), `scripts/init_config_repo.py`, `scripts/loadgen.py`, `docker-compose.core.yml` (total mem_limit ~1.2 GB), Prometheus + Alertmanager configs, `api/main.py` webhook receiver, `fault_injection/injector.py` + `s01.yaml`, and offline unit tests in `tests/test_phase1a.py`.
+- Phase 1A: Live E2E verified (`s01` `db_pool_exhaustion` injected `318be23` -> `db pool exhausted` 503 errors -> Prometheus `HighErrorRate` + `HighLatencyP95` fired -> Alertmanager webhook saved JSON in `data/alerts/` -> reverted `d537dad` -> `Load finished: ok=76 err=0`). Total live RAM across 8 containers: ~304.4 MiB (<2 GB). Evidence saved in `docs/phase1a_report.md`.
 
 ## Known issues / blockers
-- **Docker not running (blocks Phase 1A steps 6 & 9):** `docker info` failed (`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`) and `wsl -l -v` shows `docker-desktop` is `Stopped`. Live stack startup (`up-core`), end-to-end `s01` alert verification, `docker stats --no-stream`, and `docs/phase1a_report.md` cannot run until Docker Desktop is started.
+(none)
 
 ## Next steps
-1. Start Docker Desktop on Windows, then run Phase 1A live end-to-end verification (`up-core`, `loadgen.py`, `inject s01`, verify alert webhook in `data/alerts/`, `revert s01`, capture `docker stats --no-stream` into `docs/phase1a_report.md`), commit, and push before starting Phase 1B.
+1. Phase 1B: Implement remaining fault switches (`crash`, bounded `memory_leak_mb`, `bad_dependency_url`, `service_down`, `slow_dependency`, `bad_deploy`), complete 40 scenarios + dev/test split (`evals/splits.yaml`) + unanswerable abstention scenarios, record compressed replay snapshots into `evals/replay/`, add replay loader + unit test.
 
 ## Model log (which model did which phase)
 | Phase | Model used | Notes |
 |---|---|---|
-| Phase 0 | Cline | Scaffold, frozen interface stubs, PowerShell task runner, contract tests |
-| Phase 1A | Gemini | Verified/hardened Phase 1A services & packaging, added unit tests (`tests/test_phase1a.py`), updated docs; blocked on Docker not running for live E2E |
+| Phase 0 | Cline | Scaffold, frozen interface stubs, PowerShell runner, contract tests |
+| Phase 1A | Gemini | Live E2E `s01` verification, `docker stats` (~304 MiB), `docs/phase1a_report.md`, unit tests (`tests/test_phase1a.py`) |
