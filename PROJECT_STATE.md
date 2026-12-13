@@ -3,6 +3,7 @@
 ## Project
 RCA Copilot: multi-agent incident root-cause analysis (LangGraph + custom MCP + RAG + evals + security + human approval).
 Constraints: $0 (free tiers only), 8 GB RAM laptop, replay-first evals. See docs/prompts/.
+Repo: https://github.com/chsachin799/rca-copilot
 
 ## Phase tracker
 - [x] Phase 0: Scaffold
