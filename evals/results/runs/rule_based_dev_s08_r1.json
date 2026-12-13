@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s08",
+  "fault_type": "disk_cpu_saturation",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 0.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 1.0,
+  "recall_at_5": 1.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 0,
+  "requests": 0,
+  "latency_s": 0.0052,
+  "errors": [],
+  "predicted": {
+    "category": "resource_saturation",
+    "affected_service": "checkout",
+    "abstained": false,
+    "confidence": 0.75,
+    "root_cause": "Rule-based RCA identified resource_saturation on checkout."
+  },
+  "expected": {
+    "category": "resource_saturation",
+    "affected_service": "checkout",
+    "expected_runbook": "rb-disk-cpu-saturation"
+  },
+  "system": "rule_based",
+  "split": "dev",
+  "run": 1
+}

@@ -55,7 +55,8 @@ try {
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "eval-replay" {
-            Write-Host "TODO(Phase 3): run replay evals on dev split"
+            & $Python -m evals.run_eval --systems rule_based --split dev --runs 1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         "ui" {
             Write-Host "TODO(Phase 6): launch Streamlit UI"

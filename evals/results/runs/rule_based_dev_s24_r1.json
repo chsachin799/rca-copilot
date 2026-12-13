@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s24",
+  "fault_type": "memory_leak",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 0.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 1.0,
+  "recall_at_5": 1.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 0,
+  "requests": 0,
+  "latency_s": 0.0118,
+  "errors": [],
+  "predicted": {
+    "category": "memory_leak",
+    "affected_service": "payment",
+    "abstained": false,
+    "confidence": 0.75,
+    "root_cause": "Rule-based RCA identified memory_leak on payment."
+  },
+  "expected": {
+    "category": "memory_leak",
+    "affected_service": "payment",
+    "expected_runbook": "rb-memory-leak"
+  },
+  "system": "rule_based",
+  "split": "dev",
+  "run": 1
+}

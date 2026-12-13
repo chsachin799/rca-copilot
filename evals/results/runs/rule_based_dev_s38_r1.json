@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s38",
+  "fault_type": "unanswerable",
+  "abstain_expected": true,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 1.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 0,
+  "requests": 0,
+  "latency_s": 0.0101,
+  "errors": [],
+  "predicted": {
+    "category": "unknown",
+    "affected_service": "unknown",
+    "abstained": true,
+    "confidence": 0.2,
+    "root_cause": "Insufficient evidence: logs, metrics, and config history show healthy traffic."
+  },
+  "expected": {
+    "category": "unknown",
+    "affected_service": "unknown",
+    "expected_runbook": "rb-insufficient-evidence"
+  },
+  "system": "rule_based",
+  "split": "dev",
+  "run": 1
+}

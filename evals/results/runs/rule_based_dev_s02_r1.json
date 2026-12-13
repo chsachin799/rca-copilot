@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s02",
+  "fault_type": "bad_config_commit",
+  "abstain_expected": false,
+  "exact_accuracy": 0.0,
+  "category_match": 0.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 0.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 0,
+  "requests": 0,
+  "latency_s": 0.0105,
+  "errors": [],
+  "predicted": {
+    "category": "db_pool_exhaustion",
+    "affected_service": "checkout",
+    "abstained": false,
+    "confidence": 0.75,
+    "root_cause": "Rule-based RCA identified db_pool_exhaustion on checkout."
+  },
+  "expected": {
+    "category": "bad_config_commit",
+    "affected_service": "checkout",
+    "expected_runbook": "rb-bad-config-commit"
+  },
+  "system": "rule_based",
+  "split": "dev",
+  "run": 1
+}

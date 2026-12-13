@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-13T18:06:31.414178+00:00",
+  "split": "dev",
+  "runs": 1,
+  "summaries": [
+    {
+      "system": "rule_based",
+      "split": "dev",
+      "runs": 1,
+      "n_scenarios": 20,
+      "accuracy_mean": 0.9,
+      "accuracy_std": 0.0,
+      "faithfulness_mean": 1.0,
+      "faithfulness_std": 0.0,
+      "abstention_acc": 1.0,
+      "recall_at_3": 0.7222,
+      "trajectory_recall": 1.0,
+      "avg_latency_s": 0.0098,
+      "total_tokens": 0,
+      "total_requests": 0
+    }
+  ],
+  "failure_taxonomy": {
+    "rule_based": {
+      "retrieval_miss": 2,
+      "wrong_hypothesis": 0,
+      "tool_error": 0,
+      "hallucinated_evidence": 0,
+      "context_overflow": 0,
+      "wrong_abstention": 0
+    }
+  }
+}

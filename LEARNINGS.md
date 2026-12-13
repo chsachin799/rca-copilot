@@ -24,3 +24,9 @@ Write in your own words after every phase. This becomes interview gold.
 - What failed:
 - How I fixed it:
 - What I would do differently:
+
+## Phase 3
+- What I built: Free-tier LLM failover/rate-limit/disk-cache adapters (`agents/llm_adapters.py`) behind frozen `agents/llm.py`, scoring rubric (`evals/rubric.yaml`), programmatic faithfulness + trajectory + abstention metrics (`evals/metrics.py`), failure taxonomy (`evals/failure_taxonomy.py`), zero-LLM Baseline A (`baselines/rule_based.py`), ReAct Baseline B (`baselines/single_agent.py`), resumable replay eval harness (`evals/run_eval.py`) with `--final` test-split guard and request estimator, Baseline A `dev` results (`evals/results/baseline_dev.{md,json}`), and unit tests (`tests/test_phase3.py`).
+- What failed:
+- How I fixed it:
+- What I would do differently:

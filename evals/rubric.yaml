@@ -1,0 +1,36 @@
+# Scoring rubric for RCA Copilot evaluation harness (Phase 3+).
+
+accuracy:
+  require_category_match: true
+  require_service_match: true
+  # On abstention scenarios (abstain_expected=true): report.abstained must be True and category=='unknown'
+  abstention_requires_unknown_category: true
+
+text_similarity:
+  # Deterministic token-overlap threshold before falling back to optional LLM judge
+  deterministic_overlap_threshold: 0.35
+
+faithfulness:
+  # Every EvidenceItem.source_ref must exist in scenario logs/traces/metrics/commits/alerts/knowledge
+  require_verifiable_refs: true
+  min_evidence_for_non_abstained: 1
+
+trajectory:
+  # Expected read-only investigation tools for replay/live RCA
+  expected_tools_answerable:
+    - query_logs
+    - get_metrics
+    - list_recent_changes
+    - search_knowledge
+  expected_tools_unanswerable:
+    - query_logs
+    - get_metrics
+    - list_recent_changes
+
+failure_taxonomy_labels:
+  - retrieval_miss
+  - wrong_hypothesis
+  - tool_error
+  - hallucinated_evidence
+  - context_overflow
+  - wrong_abstention

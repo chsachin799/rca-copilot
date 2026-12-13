@@ -26,7 +26,7 @@ record:
 	$(PYTHON) -m scripts.record_replay --scenario $(SCENARIO)
 
 eval-replay:
-	@echo "TODO(Phase 3): python -m evals.run_eval --mode replay --split dev"
+	$(PYTHON) -m evals.run_eval --systems rule_based --split dev --runs 1
 
 ui:
 	@echo "TODO(Phase 6): streamlit run ui/app.py"
