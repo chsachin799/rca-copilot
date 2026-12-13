@@ -18,3 +18,9 @@ Write in your own words after every phase. This becomes interview gold.
 - What failed:
 - How I fixed it:
 - What I would do differently:
+
+## Phase 2
+- What I built: Read-only `observability-mcp` stdio server (`mcp_servers/observability_mcp/`) supporting both replay snapshots and live DuckDB/Prometheus/git backends with Pydantic validation, size caps, timeouts, and `config/tool_allowlist.yaml`; 30-file `knowledge/` corpus (16 runbooks, 10 incidents, 4 paraphrased public postmortems); hybrid RAG pipeline (`rag/`) with fixed vs heading-aware chunkers, deterministic TF-IDF + optional ONNX `fastembed`, in-memory + `pgvector` stores, BM25 + RRF fusion, and `LightReranker`; retrieval eval (`evals/retrieval_eval.py`) + `evals/results/retrieval_eval.{json,md}` and Phase 2 unit tests (`tests/test_phase2_mcp.py`, `tests/test_phase2_rag.py`).
+- What failed:
+- How I fixed it:
+- What I would do differently:

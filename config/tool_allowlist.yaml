@@ -1,0 +1,57 @@
+# Tool allowlist & read-only enforcement policy for RCA Copilot agents.
+# Investigation agents may ONLY invoke read-only tools listed here.
+
+mcp_servers:
+  observability-mcp:
+    transport: stdio
+    read_only: true
+    tools:
+      query_logs:
+        read_only: true
+        description: "Search and filter structured JSONL logs (DuckDB live / replay snapshot)."
+      get_metrics:
+        read_only: true
+        description: "Query Prometheus metrics or recorded metric snapshots."
+      get_traces:
+        read_only: true
+        description: "Correlate distributed requests across services by trace_id."
+      list_recent_changes:
+        read_only: true
+        description: "Read recent commits and diffs from config_repo or replay snapshot."
+      list_alerts:
+        read_only: true
+        description: "List firing or recorded alerts from Alertmanager webhook or replay."
+
+agent_allowlists:
+  triage: []
+  logs_metrics:
+    - query_logs
+    - get_metrics
+    - get_traces
+    - list_alerts
+  knowledge:
+    - search_knowledge
+  change:
+    - list_recent_changes
+  hypothesis: []
+  verifier: []
+  single_agent:
+    - query_logs
+    - get_metrics
+    - get_traces
+    - list_recent_changes
+    - list_alerts
+    - search_knowledge
+  actions_post_approval:
+    - post_slack_summary
+    - create_github_issue
+    - draft_fix_pr
+
+forbidden_in_investigation:
+  - post_slack_summary
+  - create_github_issue
+  - draft_fix_pr
+  - inject_scenario
+  - revert_scenario
+  - git_commit
+  - write_file

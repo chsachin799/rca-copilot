@@ -1,0 +1,2031 @@
+{
+  "generated_at": "2026-12-13T18:02:17.064527+00:00",
+  "split": "dev",
+  "num_scenarios": 20,
+  "results": [
+    {
+      "chunking": "fixed",
+      "variant": "bm25",
+      "num_chunks": 59,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.45,
+      "recall_at_3": 0.7,
+      "recall_at_5": 0.8,
+      "mrr": 0.5975,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-01",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-01",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": null,
+          "top5": [
+            "pm-cloudflare-2019-waf-cpu",
+            "inc-02",
+            "rb-config-hot-reload-rollback",
+            "inc-08",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-02",
+            "inc-01",
+            "rb-high-error-rate-dependency",
+            "rb-checkout-postgres-timeouts"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "inc-02",
+            "rb-prometheus-alert-triage",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-slow-dependency",
+            "rb-high-error-rate-dependency",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage",
+            "rb-memory-leak"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "inc-03",
+            "rb-memory-leak",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-memory-leak",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-payment-charge-failures",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 2,
+          "top5": [
+            "inc-06",
+            "rb-bad-deploy",
+            "rb-high-error-rate-dependency",
+            "rb-gateway-502-upstream",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "rb-prometheus-alert-triage",
+            "inc-02"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 4,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-slow-dependency",
+            "rb-payment-charge-failures",
+            "rb-disk-cpu-saturation",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 1,
+          "top5": [
+            "rb-insufficient-evidence",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 5,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-insufficient-evidence"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "fixed",
+      "variant": "vector",
+      "num_chunks": 59,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.35,
+      "recall_at_3": 0.7,
+      "recall_at_5": 0.8,
+      "mrr": 0.52,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-01",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-01",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 5,
+          "top5": [
+            "inc-02",
+            "inc-08",
+            "pm-cloudflare-2019-waf-cpu",
+            "rb-prometheus-alert-triage",
+            "rb-db-pool-exhaustion"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-02",
+            "inc-01",
+            "rb-high-error-rate-dependency",
+            "rb-checkout-postgres-timeouts"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "inc-02",
+            "rb-prometheus-alert-triage",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-slow-dependency",
+            "rb-high-error-rate-dependency",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "inc-03",
+            "rb-payment-charge-failures",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures",
+            "rb-gateway-502-upstream"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 2,
+          "top5": [
+            "inc-04",
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 3,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-slow-dependency",
+            "rb-high-error-rate-dependency",
+            "rb-disk-cpu-saturation"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 3,
+          "top5": [
+            "inc-05",
+            "rb-payment-charge-failures",
+            "rb-slow-dependency",
+            "rb-high-error-rate-dependency",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 2,
+          "top5": [
+            "inc-06",
+            "rb-bad-deploy",
+            "rb-high-error-rate-dependency",
+            "rb-gateway-502-upstream",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "rb-prometheus-alert-triage",
+            "inc-02"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 5,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 3,
+          "top5": [
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-insufficient-evidence",
+            "rb-db-pool-exhaustion",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "fixed",
+      "variant": "hybrid",
+      "num_chunks": 59,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.4,
+      "recall_at_3": 0.7,
+      "recall_at_5": 0.7,
+      "mrr": 0.5417,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-01",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-01",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": null,
+          "top5": [
+            "inc-02",
+            "pm-cloudflare-2019-waf-cpu",
+            "inc-08",
+            "rb-config-hot-reload-rollback",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-02",
+            "inc-01",
+            "rb-high-error-rate-dependency",
+            "rb-checkout-postgres-timeouts"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "inc-02",
+            "rb-prometheus-alert-triage",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-slow-dependency",
+            "rb-high-error-rate-dependency",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage",
+            "rb-memory-leak"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "inc-03",
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures",
+            "rb-memory-leak"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency",
+            "rb-disk-cpu-saturation"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 2,
+          "top5": [
+            "inc-06",
+            "rb-bad-deploy",
+            "rb-high-error-rate-dependency",
+            "rb-gateway-502-upstream",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "rb-prometheus-alert-triage",
+            "inc-02"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": null,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "rb-slow-dependency",
+            "inc-05",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 3,
+          "top5": [
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-insufficient-evidence",
+            "rb-db-pool-exhaustion",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "fixed",
+      "variant": "hybrid+rerank",
+      "num_chunks": 59,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.7,
+      "recall_at_3": 0.75,
+      "recall_at_5": 0.95,
+      "mrr": 0.7642,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency",
+            "rb-config-hot-reload-rollback",
+            "rb-bad-config-commit"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency",
+            "rb-config-hot-reload-rollback",
+            "rb-bad-config-commit"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 5,
+          "top5": [
+            "rb-config-hot-reload-rollback",
+            "rb-bad-config-commit",
+            "rb-checkout-postgres-timeouts",
+            "rb-prometheus-alert-triage",
+            "rb-db-pool-exhaustion"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": 4,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-high-error-rate-dependency",
+            "rb-checkout-postgres-timeouts",
+            "rb-bad-config-commit",
+            "inc-02"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": 4,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "rb-payment-charge-failures",
+            "rb-bad-config-commit",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-insufficient-evidence",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage",
+            "rb-memory-leak",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-memory-leak"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-gateway-502-upstream",
+            "rb-prometheus-alert-triage",
+            "rb-memory-leak",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "inc-04",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-04",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "inc-04",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 1,
+          "top5": [
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-high-error-rate-dependency",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 1,
+          "top5": [
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 1,
+          "top5": [
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 1,
+          "top5": [
+            "rb-bad-deploy",
+            "inc-06",
+            "rb-high-error-rate-dependency",
+            "rb-gateway-502-upstream",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 1,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "rb-db-pool-exhaustion",
+            "rb-prometheus-alert-triage",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 3,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-gateway-502-upstream",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 1,
+          "top5": [
+            "rb-insufficient-evidence",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "inc-10"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 4,
+          "top5": [
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-insufficient-evidence",
+            "inc-05"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "heading_aware",
+      "variant": "bm25",
+      "num_chunks": 82,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.45,
+      "recall_at_3": 0.65,
+      "recall_at_5": 0.8,
+      "mrr": 0.585,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "inc-02",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "inc-02",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": null,
+          "top5": [
+            "pm-cloudflare-2019-waf-cpu",
+            "rb-config-hot-reload-rollback",
+            "inc-02",
+            "inc-08",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-payment-charge-failures",
+            "inc-02",
+            "rb-high-error-rate-dependency",
+            "rb-config-hot-reload-rollback",
+            "pm-cloudflare-2019-waf-cpu"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-prometheus-alert-triage",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-payment-charge-failures",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures",
+            "inc-03",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "inc-03",
+            "rb-gateway-502-upstream",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 4,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-slow-dependency",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 4,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-payment-charge-failures",
+            "rb-slow-dependency",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-prometheus-alert-triage",
+            "rb-inventory-latency-spikes"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 2,
+          "top5": [
+            "inc-06",
+            "rb-bad-deploy",
+            "rb-gateway-502-upstream",
+            "rb-high-error-rate-dependency",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-prometheus-alert-triage",
+            "inc-02",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 2,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-insufficient-evidence",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 1,
+          "top5": [
+            "rb-insufficient-evidence",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 5,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-insufficient-evidence"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "heading_aware",
+      "variant": "vector",
+      "num_chunks": 82,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.45,
+      "recall_at_3": 0.6,
+      "recall_at_5": 0.75,
+      "mrr": 0.5517,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "inc-02",
+            "rb-config-hot-reload-rollback"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "inc-02",
+            "rb-config-hot-reload-rollback"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": null,
+          "top5": [
+            "inc-02",
+            "inc-08",
+            "rb-config-hot-reload-rollback",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-payment-charge-failures",
+            "inc-02",
+            "rb-high-error-rate-dependency",
+            "rb-prometheus-alert-triage",
+            "rb-config-hot-reload-rollback"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-payment-charge-failures",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "rb-inventory-latency-spikes",
+            "inc-03",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-gateway-502-upstream",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 5,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-prometheus-alert-triage",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 4,
+          "top5": [
+            "inc-05",
+            "rb-payment-charge-failures",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 1,
+          "top5": [
+            "rb-bad-deploy",
+            "inc-06",
+            "rb-gateway-502-upstream",
+            "rb-high-error-rate-dependency",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-prometheus-alert-triage",
+            "inc-02",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 3,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "rb-disk-cpu-saturation",
+            "inc-05",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 4,
+          "top5": [
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "rb-insufficient-evidence",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "heading_aware",
+      "variant": "hybrid",
+      "num_chunks": 82,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.4,
+      "recall_at_3": 0.6,
+      "recall_at_5": 0.75,
+      "mrr": 0.5375,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "inc-02",
+            "rb-config-hot-reload-rollback"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "inc-02",
+            "rb-config-hot-reload-rollback"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": null,
+          "top5": [
+            "inc-02",
+            "rb-config-hot-reload-rollback",
+            "inc-08",
+            "pm-cloudflare-2019-waf-cpu",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "inc-02",
+            "rb-checkout-postgres-timeouts",
+            "inc-01",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-payment-charge-failures",
+            "inc-02",
+            "rb-high-error-rate-dependency",
+            "rb-config-hot-reload-rollback",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-prometheus-alert-triage",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-payment-charge-failures",
+            "inc-03",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "rb-inventory-latency-spikes",
+            "inc-03",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "inc-03",
+            "rb-gateway-502-upstream",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-07"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "inc-04",
+            "rb-container-oom-recovery",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 4,
+          "top5": [
+            "inc-05",
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 4,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-payment-charge-failures",
+            "rb-slow-dependency",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "inc-05",
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-prometheus-alert-triage",
+            "rb-payment-charge-failures"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 2,
+          "top5": [
+            "inc-06",
+            "rb-bad-deploy",
+            "rb-gateway-502-upstream",
+            "rb-high-error-rate-dependency",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-payment-charge-failures",
+            "rb-high-error-rate-dependency",
+            "rb-prometheus-alert-triage",
+            "inc-02",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 2,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-payment-charge-failures",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 4,
+          "top5": [
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "rb-insufficient-evidence",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": null,
+          "top5": [
+            "inc-05",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage"
+          ]
+        }
+      ]
+    },
+    {
+      "chunking": "heading_aware",
+      "variant": "hybrid+rerank",
+      "num_chunks": 82,
+      "embedder": "tfidf-local",
+      "n": 20,
+      "recall_at_1": 0.6,
+      "recall_at_3": 0.85,
+      "recall_at_5": 0.9,
+      "mrr": 0.7125,
+      "per_scenario": [
+        {
+          "scenario_id": "s01",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "rb-config-hot-reload-rollback",
+            "rb-bad-config-commit",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s09",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": 1,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "rb-config-hot-reload-rollback",
+            "rb-bad-config-commit",
+            "inc-01"
+          ]
+        },
+        {
+          "scenario_id": "s10",
+          "target_doc": "rb-db-pool-exhaustion",
+          "rank": null,
+          "top5": [
+            "rb-config-hot-reload-rollback",
+            "rb-bad-config-commit",
+            "rb-checkout-postgres-timeouts",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s02",
+          "target_doc": "rb-bad-config-commit",
+          "rank": 4,
+          "top5": [
+            "rb-db-pool-exhaustion",
+            "rb-checkout-postgres-timeouts",
+            "rb-high-error-rate-dependency",
+            "rb-bad-config-commit",
+            "inc-02"
+          ]
+        },
+        {
+          "scenario_id": "s14",
+          "target_doc": "rb-bad-config-commit",
+          "rank": 3,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "rb-bad-config-commit",
+            "rb-config-hot-reload-rollback",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s15",
+          "target_doc": "rb-bad-config-commit",
+          "rank": null,
+          "top5": [
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-insufficient-evidence",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s03",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-payment-charge-failures",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s19",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s20",
+          "target_doc": "rb-service-down",
+          "rank": 1,
+          "top5": [
+            "rb-service-down",
+            "rb-prometheus-alert-triage",
+            "rb-gateway-502-upstream",
+            "rb-high-error-rate-dependency",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s04",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "inc-04",
+            "rb-checkout-postgres-timeouts",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s24",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "rb-payment-charge-failures",
+            "inc-04",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s25",
+          "target_doc": "rb-memory-leak",
+          "rank": 1,
+          "top5": [
+            "rb-memory-leak",
+            "rb-container-oom-recovery",
+            "inc-04",
+            "rb-inventory-latency-spikes",
+            "rb-prometheus-alert-triage"
+          ]
+        },
+        {
+          "scenario_id": "s05",
+          "target_doc": "rb-slow-dependency",
+          "rank": 3,
+          "top5": [
+            "rb-inventory-latency-spikes",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-high-error-rate-dependency",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s29",
+          "target_doc": "rb-slow-dependency",
+          "rank": 2,
+          "top5": [
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-payment-charge-failures",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s30",
+          "target_doc": "rb-slow-dependency",
+          "rank": 1,
+          "top5": [
+            "rb-slow-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-inventory-latency-spikes",
+            "rb-high-error-rate-dependency",
+            "inc-05"
+          ]
+        },
+        {
+          "scenario_id": "s06",
+          "target_doc": "rb-bad-deploy",
+          "rank": 1,
+          "top5": [
+            "rb-bad-deploy",
+            "inc-06",
+            "rb-gateway-502-upstream",
+            "rb-high-error-rate-dependency",
+            "rb-slow-dependency"
+          ]
+        },
+        {
+          "scenario_id": "s07",
+          "target_doc": "rb-high-error-rate-dependency",
+          "rank": 1,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-payment-charge-failures",
+            "rb-slow-dependency",
+            "rb-prometheus-alert-triage",
+            "rb-bad-deploy"
+          ]
+        },
+        {
+          "scenario_id": "s08",
+          "target_doc": "rb-disk-cpu-saturation",
+          "rank": 2,
+          "top5": [
+            "rb-high-error-rate-dependency",
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-gateway-502-upstream",
+            "rb-insufficient-evidence"
+          ]
+        },
+        {
+          "scenario_id": "s37",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 1,
+          "top5": [
+            "rb-insufficient-evidence",
+            "rb-prometheus-alert-triage",
+            "rb-high-error-rate-dependency",
+            "rb-db-pool-exhaustion",
+            "inc-10"
+          ]
+        },
+        {
+          "scenario_id": "s38",
+          "target_doc": "rb-insufficient-evidence",
+          "rank": 3,
+          "top5": [
+            "rb-disk-cpu-saturation",
+            "rb-slow-dependency",
+            "rb-insufficient-evidence",
+            "inc-05",
+            "rb-inventory-latency-spikes"
+          ]
+        }
+      ]
+    }
+  ]
+}
