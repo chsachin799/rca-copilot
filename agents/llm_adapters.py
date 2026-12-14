@@ -163,7 +163,9 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             try:
                 with httpx.Client(timeout=self.timeout_s, transport=self._transport) as client:
                     resp = client.post(url, headers=headers, json=body)
-                if resp.status_code in (429, 500, 502, 503, 504):
+                if resp.status_code == 429:
+                    raise QuotaExhaustedError(f"{self.provider_name} HTTP 429 rate/quota limit")
+                if resp.status_code in (500, 502, 503, 504):
                     raise httpx.HTTPStatusError(
                         f"HTTP {resp.status_code}",
                         request=resp.request,

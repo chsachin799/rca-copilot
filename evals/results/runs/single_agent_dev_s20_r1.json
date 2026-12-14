@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s20",
+  "fault_type": "service_down",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 1.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 0.5,
+  "redundant_calls": 0,
+  "tokens": 3752,
+  "requests": 3,
+  "latency_s": 30.5642,
+  "errors": [],
+  "predicted": {
+    "category": "service_down",
+    "affected_service": "gateway",
+    "abstained": false,
+    "confidence": 1.0,
+    "root_cause": "The gateway service is experiencing a simulated crash (crash: true configured in services.yaml), causing 503 errors and HighErrorRate alerts."
+  },
+  "expected": {
+    "category": "service_down",
+    "affected_service": "gateway",
+    "expected_runbook": "rb-service-down"
+  },
+  "system": "single_agent",
+  "split": "dev",
+  "run": 1
+}

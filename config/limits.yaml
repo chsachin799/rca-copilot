@@ -6,17 +6,6 @@ budget:
   default_token_budget_per_agent: 4000
 
 providers:
-  groq:
-    enabled: true
-    base_url: "https://api.groq.com/openai/v1"
-    env_key: "GROQ_API_KEY"
-    rpm: 30
-    tpm: 6000
-    daily_requests: 14400
-    models:
-      small: "llama-3.1-8b-instant"
-      large: "llama-3.3-70b-versatile"
-
   gemini:
     enabled: true
     base_url: "https://generativelanguage.googleapis.com/v1beta/openai/"
@@ -25,8 +14,19 @@ providers:
     tpm: 250000
     daily_requests: 1500
     models:
-      small: "gemini-2.5-flash-lite"
-      large: "gemini-2.5-flash"
+      small: "gemini-3.5-flash-lite"
+      large: "gemini-3.5-flash-lite"
+
+  groq:
+    enabled: true
+    base_url: "https://api.groq.com/openai/v1"
+    env_key: "GROQ_API_KEY"
+    rpm: 30
+    tpm: 8000
+    daily_requests: 100
+    models:
+      small: "qwen/qwen3.8-27b"
+      large: "qwen/qwen3.8-27b"
 
   # TODO(Phase 3+): Wire OpenRouter :free models in agents/llm.py
   openrouter:

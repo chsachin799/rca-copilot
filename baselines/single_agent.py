@@ -35,8 +35,11 @@ Available read-only tools:
 At each step reply ONLY with JSON matching ReactStep:
 1. {"action": "call_tool", "tool": "<name>", "args": {...}}
 2. {"action": "final_report", "report": {"root_cause": "...",
-   "category": "<RootCauseCategory>", "affected_service": "...",
-   "evidence": [{"source_type": "...", "source_ref": "...", "summary": "..."}],
+   "category": "<db_pool_exhaustion|bad_config_commit|service_down|memory_leak|"
+               "slow_dependency|bad_deploy|dependency_errors|resource_saturation|unknown>",
+   "affected_service": "<gateway|checkout|payment|inventory|unknown>",
+   "evidence": [{"source_type": "logs|metrics|traces|commit|runbook|alert",
+                 "source_ref": "...", "summary": "..."}],
    "suggested_fix": "...", "confidence": 0.0..1.0, "abstained": true|false}}
 If evidence is insufficient (no errors, no latency anomalies, no relevant diff),
 set abstained=true and category="unknown".
@@ -77,38 +80,38 @@ def _execute_tool(
 ) -> str:
     if tool_name == "list_alerts":
         res = list_alerts(limit=int(args.get("limit", 5)), scenario_id=scenario_id)
-        return json.dumps(res, default=str)[:2200]
+        return json.dumps(res, default=str)[:1200]
     if tool_name == "query_logs":
         res = query_logs(
             service=str(args.get("service", "all")),
             level=str(args.get("level", "")),
             query=str(args.get("query", "")),
-            limit=min(25, int(args.get("limit", 20))),
+            limit=min(15, int(args.get("limit", 12))),
             scenario_id=scenario_id,
         )
-        return json.dumps(res, default=str)[:2500]
+        return json.dumps(res, default=str)[:1400]
     if tool_name == "get_metrics":
         res = get_metrics(
             promql=str(args.get("promql", "error_rate")),
             service=str(args.get("service", "all")),
             scenario_id=scenario_id,
         )
-        return json.dumps(res, default=str)[:2200]
+        return json.dumps(res, default=str)[:1200]
     if tool_name == "get_traces":
         res = get_traces(
             service=str(args.get("service", "all")),
             min_duration_ms=float(args.get("min_duration_ms", 0.0)),
-            limit=min(15, int(args.get("limit", 10))),
+            limit=min(10, int(args.get("limit", 8))),
             scenario_id=scenario_id,
         )
-        return json.dumps(res, default=str)[:2200]
+        return json.dumps(res, default=str)[:1200]
     if tool_name == "list_recent_changes":
-        res = list_recent_changes(limit=min(5, int(args.get("limit", 5))), scenario_id=scenario_id)
-        return json.dumps(res, default=str)[:2200]
+        res = list_recent_changes(limit=min(3, int(args.get("limit", 3))), scenario_id=scenario_id)
+        return json.dumps(res, default=str)[:1200]
     if tool_name == "search_knowledge":
         q = str(args.get("query", ""))
         doc_type = str(args.get("doc_type", "")) or None
-        hits = retriever.search(q, top_k=5, mode="hybrid", use_reranker=True, doc_type=doc_type)
+        hits = retriever.search(q, top_k=3, mode="hybrid", use_reranker=True, doc_type=doc_type)
         items = []
         for h in hits:
             if h.chunk.doc_id not in retrieved_docs:
@@ -120,10 +123,10 @@ def _execute_tool(
                     "doc_type": h.chunk.doc_type,
                     "heading": h.chunk.heading,
                     "score": h.score,
-                    "snippet": h.chunk.text[:260],
+                    "snippet": h.chunk.text[:220],
                 }
             )
-        return json.dumps({"items": items}, default=str)[:2400]
+        return json.dumps({"items": items}, default=str)[:1400]
     return json.dumps({"error": f"Unknown or disallowed tool: {tool_name}"})
 
 
@@ -131,7 +134,7 @@ def run_single_agent(
     scenario_id: str,
     llm_client: LLMClient,
     *,
-    model: str = "large",
+    model: str = "small",
     max_steps: int = 6,
     token_budget: int = 4500,
     retriever: HybridRetriever | None = None,
@@ -164,15 +167,20 @@ def run_single_agent(
         if total_tokens >= token_budget:
             errors.append("token budget exceeded")
             break
-        req = LLMRequest(model=model, messages=messages, temperature=0.0, max_tokens=700)
+        req = LLMRequest(model=model, messages=messages, temperature=0.0, max_tokens=1400)
         try:
             step_out = llm_client.generate_structured(req, ReactStep)
             requests += 1
             est_toks = sum(len(m.content) // 4 for m in messages) + 200
             total_tokens += est_toks
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"llm error: {exc}")
-            raise
+            # Re-raise credential/quota errors so eval stops cleanly and can resume later
+            from agents.llm_adapters import MissingCredentialsError, QuotaExhaustedError
+
+            if isinstance(exc, (MissingCredentialsError, QuotaExhaustedError)):
+                raise
+            errors.append(f"schema/llm error: {exc}")
+            break
 
         if step_out.action == "final_report" and step_out.report is not None:
             draft = step_out.report

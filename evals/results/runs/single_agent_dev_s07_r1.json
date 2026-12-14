@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s07",
+  "fault_type": "high_error_rate_dependency",
+  "abstain_expected": false,
+  "exact_accuracy": 0.0,
+  "category_match": 0.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 0.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 0.5,
+  "redundant_calls": 0,
+  "tokens": 3959,
+  "requests": 3,
+  "latency_s": 43.0862,
+  "errors": [],
+  "predicted": {
+    "category": "bad_config_commit",
+    "affected_service": "payment",
+    "abstained": false,
+    "confidence": 1.0,
+    "root_cause": "The payment service configuration was updated to set error_rate to 0.5 via a config change, leading to 5xx errors on requests."
+  },
+  "expected": {
+    "category": "dependency_errors",
+    "affected_service": "payment",
+    "expected_runbook": "rb-high-error-rate-dependency"
+  },
+  "system": "single_agent",
+  "split": "dev",
+  "run": 1
+}

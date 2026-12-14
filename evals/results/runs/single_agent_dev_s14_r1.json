@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s14",
+  "fault_type": "bad_config_commit",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 1.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 0.5,
+  "redundant_calls": 0,
+  "tokens": 3509,
+  "requests": 3,
+  "latency_s": 53.3442,
+  "errors": [],
+  "predicted": {
+    "category": "bad_config_commit",
+    "affected_service": "payment",
+    "abstained": false,
+    "confidence": 1.0,
+    "root_cause": "A recent config commit (862747b) updated services.yaml, increasing the payment service error_rate to 0.2 (20%) and reducing pool_size to 1, leading to unexpected HTTP 500 errors and processor internal errors."
+  },
+  "expected": {
+    "category": "bad_config_commit",
+    "affected_service": "payment",
+    "expected_runbook": "rb-bad-config-commit"
+  },
+  "system": "single_agent",
+  "split": "dev",
+  "run": 1
+}
