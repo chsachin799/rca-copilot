@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s20",
+  "fault_type": "service_down",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 0.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 2120,
+  "requests": 3,
+  "latency_s": 12.779,
+  "errors": [],
+  "predicted": {
+    "category": "service_down",
+    "affected_service": "gateway",
+    "abstained": false,
+    "confidence": 0.95,
+    "root_cause": "The gateway service is experiencing a simulated crash, leading to a high error rate and impacting downstream services like checkout."
+  },
+  "expected": {
+    "category": "service_down",
+    "affected_service": "gateway",
+    "expected_runbook": "rb-service-down"
+  },
+  "system": "multi_no_verifier",
+  "split": "dev",
+  "run": 1
+}

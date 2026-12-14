@@ -1,0 +1,9 @@
+# Project rules (RCA Copilot)
+1. At the start of every task read: PROJECT_STATE.md, then docs/prompts/01_master_prompt.md, 02_8gb_patch.md, 03_free_patch.md. Patches override the master prompt.
+2. Work ONLY on the phase marked "CURRENT" in PROJECT_STATE.md. Do not start the next phase.
+3. Never fabricate eval numbers, costs or results. Numbers must come from files in evals/results/.
+4. Stay $0 and 8GB-RAM friendly. No paid services. Cap container memory.
+5. Do NOT change public interfaces without asking: agents/state.py, agents/llm.py, mcp_servers/*, Pydantic schemas.
+6. Use Plan mode first: show a short plan, wait for my approval, then act.
+7. When a phase is done: run tests, update PROJECT_STATE.md and LEARNINGS.md, git commit, then STOP and report the "Done when" checklist.
+8. Keep code simple and commented with the "why" (I must explain it in interviews).

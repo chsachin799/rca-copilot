@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s09",
+  "fault_type": "db_pool_exhaustion",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 0.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 0.0,
+  "recall_at_5": 0.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 2591,
+  "requests": 3,
+  "latency_s": 18.7478,
+  "errors": [],
+  "predicted": {
+    "category": "db_pool_exhaustion",
+    "affected_service": "checkout",
+    "abstained": false,
+    "confidence": 0.9,
+    "root_cause": "Database pool exhaustion in the checkout service is causing elevated error rates and propagating to the gateway as 503 errors."
+  },
+  "expected": {
+    "category": "db_pool_exhaustion",
+    "affected_service": "checkout",
+    "expected_runbook": "rb-db-pool-exhaustion"
+  },
+  "system": "multi_no_verifier",
+  "split": "dev",
+  "run": 1
+}

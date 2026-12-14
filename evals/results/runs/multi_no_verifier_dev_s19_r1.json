@@ -1,0 +1,35 @@
+{
+  "scenario_id": "s19",
+  "fault_type": "service_down",
+  "abstain_expected": false,
+  "exact_accuracy": 1.0,
+  "category_match": 1.0,
+  "service_match": 1.0,
+  "abstention_correct": 1.0,
+  "text_match": 1.0,
+  "faithfulness": 1.0,
+  "hallucinated_refs": [],
+  "recall_at_3": 1.0,
+  "recall_at_5": 1.0,
+  "trajectory_recall": 1.0,
+  "redundant_calls": 4,
+  "tokens": 2424,
+  "requests": 3,
+  "latency_s": 25.384,
+  "errors": [],
+  "predicted": {
+    "category": "service_down",
+    "affected_service": "inventory",
+    "abstained": false,
+    "confidence": 0.95,
+    "root_cause": "The inventory service is experiencing a simulated crash, leading to 502/503 errors and high error rates on upstream services like gateway and checkout."
+  },
+  "expected": {
+    "category": "service_down",
+    "affected_service": "inventory",
+    "expected_runbook": "rb-service-down"
+  },
+  "system": "multi_no_verifier",
+  "split": "dev",
+  "run": 1
+}

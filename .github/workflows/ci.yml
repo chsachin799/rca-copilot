@@ -29,3 +29,6 @@ jobs:
 
       - name: Run pytest
         run: pytest -q
+
+      - name: Run offline CI replay regression check
+        run: python -m evals.ci_eval

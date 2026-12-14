@@ -1,0 +1,7 @@
+# Minimum accuracy threshold for deterministic CI replay check (Phase 5).
+scenarios:
+  - s01
+  - s06
+  - s37
+min_accuracy: 0.66
+min_faithfulness: 1.00

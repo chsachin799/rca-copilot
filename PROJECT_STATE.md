@@ -10,9 +10,9 @@ Repo: https://github.com/chsachin799/rca-copilot
 - [x] Phase 1: Demo app + fault injection + ground truth
 - [x] Phase 2: Custom MCP server + RAG
 - [x] Phase 3: Baselines + eval harness
-- [ ] Phase 4: Multi-agent + ablations   <- CURRENT
-- [ ] Phase 5: Security, approval, optimization
-- [ ] Phase 6: UI, tests, CI, free deploy, docs
+- [x] Phase 4: Multi-agent + ablations (code & tests complete; live `run_ablations` pending user run)
+- [x] Phase 5: Security, approval, optimization
+- [x] Phase 6: UI, tests, CI, free deploy, docs   <- CURRENT
 
 ## Decisions made (fill as decided)
 - Tracing: JSONL primary (evals/dev) + Langfuse Cloud Hobby optional (showcase demos only)
@@ -39,12 +39,15 @@ Repo: https://github.com/chsachin799/rca-copilot
 - Phase 1B: Implemented remaining fault switches (`crash`, bounded `memory_leak_mb` capped at 96 MB, `bad_dependency_url`, `deploy_version`), normalized 40 scenarios (`s01`–`s40`) with 4 unanswerable abstention cases and stratified 20/20 split in `evals/splits.yaml`, recorded all 40 live compressed snapshots to `evals/replay/*.json.gz` (~181 KiB total, Docker memory ~309.5 MiB after full sweep), added `evals/replay_loader.py` and `tests/test_phase1b.py` (`13 passed`, offline with Docker stopped).
 - Phase 2: Built read-only `observability-mcp` stdio server (`mcp_servers/observability_mcp/`) with live (DuckDB + Prometheus + git) and replay backends + `config/tool_allowlist.yaml`; authored 30 markdown docs in `knowledge/` (16 runbooks, 10 incidents, 4 paraphrased public postmortems with URLs); built hybrid RAG (`rag/`: fixed vs heading-aware chunking, `TfidfEmbedder` + `FastEmbedEmbedder`, `InMemoryVectorStore` + `PgVectorStore`, `BM25Okapi`, RRF, `LightReranker`); ran dev retrieval eval saved to `evals/results/retrieval_eval.{json,md}` (`fixed hybrid+rerank`: R@1=0.70, R@5=0.95, MRR=0.76; `heading_aware hybrid+rerank`: R@3=0.85, R@5=0.90).
 - Phase 3: Audited all 40 replay scenarios (`docs/scenario_audit.md`) and symmetrically hardened 4 dev + 4 test scenarios; re-ran `rule_based` (`0.75 +/- 0.00`, `1.00` faith, `1.00` abstain, `0` reqs) and `single_agent` (`0.55 +/- 0.00`, `1.00` faith, `1.00` abstain, `74` reqs, `4` context_overflow) on `dev` (`n=20`), saved in `evals/results/baseline_dev.{md,json}`.
+- Phase 4: Implemented LangGraph multi-agent workflow (`agents/graph.py`), ablation runner (`evals/run_ablations.py`), and `tests/test_phase4.py`. Live `run_ablations` on `dev`/`test` is pending user execution.
+- Phase 5: Implemented prompt-injection defenses & tool allowlist (`agents/security.py`), human approval gate (`agents/actions.py`), context budget manager (`agents/context.py`), JSONL tracing (`agents/tracing.py`), `evals/security_eval.py` (`undefended_ASR=1.00`, `defended_ASR=0.00`), `scripts/cost_summary.py`, and `tests/test_phase5.py`.
+- Phase 6: Built offline Streamlit replay UI (`ui/app.py`), `evals/ci_eval.py`, `evals/ci_threshold.yaml`, `README.md`, `docs/DEPLOY.md`, `docs/INTERVIEW.md`, and `docs/DEMO_SCRIPT.md`; all 34 tests and `ruff check .` pass.
 
 ## Known issues / blockers
 (none)
 
 ## Next steps
-1. Run Phase 4 ablations on `dev` (`evals/run_ablations.py`) and `--final` x3 runs on `test` (quota permitting), then proceed to Phases 5–6.
+1. Run `python -m evals.run_ablations --split dev` (and `--final` x3 on `test`, quota permitting) to populate `evals/results/ablation_dev.{md,json}`.
 
 ## Model log (which model did which phase)
 | Phase | Model used | Notes |

@@ -267,8 +267,15 @@ class FailoverLLMRouter:
             self.cache_hits += 1
             return cached
 
+        ordered_providers = self.providers
+        if request.model == "large" and len(self.providers) > 1:
+            ordered_providers = sorted(
+                self.providers,
+                key=lambda pm: 0 if pm[0].provider_name == "groq" else 1,
+            )
+
         errors: list[str] = []
-        for provider, models_map in self.providers:
+        for provider, models_map in ordered_providers:
             resolved_model = self.resolve_model(request.model, models_map)
             prov_req = request.model_copy(update={"model": resolved_model})
             prov_cached = self.cache.get(prov_req)

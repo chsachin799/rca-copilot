@@ -1,54 +1,37 @@
 # RCA Copilot
 
-Multi-agent incident root-cause analysis system (LangGraph + custom MCP + hybrid RAG + evals + security guardrails + human approval), built to run at **$0** and under **8 GB RAM** using a replay-first workflow.
+Multi-agent incident root-cause analysis (LangGraph + custom MCP + hybrid RAG + replay-first evals + prompt-injection defenses + human approval gate).
 
-> **Status:** Phase 1 (Demo app + 40 scenarios + compressed replay snapshots) complete; Phase 2 (MCP + RAG) next.
+## Quickstart (Offline / Replay Mode)
 
-## Quickstart
-
-### Prerequisites
-- Python 3.11+
-- Docker Desktop / Engine (only needed for live stack in Phase 1+; replay mode runs without Docker)
-
-### Windows (PowerShell)
 ```powershell
-.\.venv\Scripts\Activate.ps1
-.\scripts\tasks.ps1 lint
-.\scripts\tasks.ps1 test
-
-# Phase 1 live fault-injection & replay recording workflow (requires Docker Desktop running)
-.\scripts\tasks.ps1 up-core
-.\.venv\Scripts\python.exe scripts\loadgen.py --duration 120 --concurrency 5
-.\scripts\tasks.ps1 inject -Scenario s01
-.\scripts\tasks.ps1 revert -Scenario s01
-.\scripts\tasks.ps1 record -Scenario s01
-.\scripts\tasks.ps1 down-core
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+pytest -q
 ```
 
-### Linux / macOS / Git Bash (`make`)
-```bash
-make lint
-make test
+### Run Offline Evaluations
+- **CI replay check (n=3):** `python -m evals.ci_eval`
+- **Security prompt-injection eval:** `python -m evals.security_eval`
+- **Rule-based baseline:** `python -m evals.run_eval --system rule_based --split dev`
+
+### Launch Streamlit Replay UI
+```powershell
+pip install streamlit
+streamlit run ui/app.py
 ```
+The UI runs 100% offline using compressed replay snapshots in `evals/replay/` and cached runs in `evals/results/runs/` (zero API keys required).
 
-### Available Targets (`Makefile` & `scripts/tasks.ps1`)
-| Target | Purpose |
-|---|---|
-| `lint` | Run `ruff check .` |
-| `test` | Run `pytest -q` |
-| `up-core` | Start lightweight core stack (`docker-compose.core.yml`) |
-| `down-core` | Stop core stack |
-| `inject` | Inject a fault scenario (Phase 1) |
-| `revert` | Revert an injected fault scenario (Phase 1) |
-| `record` | Record live incident snapshot into `evals/replay/` (Phase 1) |
-| `eval-replay` | Run offline replay evaluation (Phase 3) |
-| `ui` | Launch Streamlit UI (Phase 6) |
-| `demo` | Launch replay-only demo (Phase 6) |
+## Results Summary
+- **Retrieval (`dev`, n=20):** `fixed hybrid+rerank` R@1=0.70, R@5=0.95, MRR=0.76; `heading_aware hybrid+rerank` R@3=0.85, R@5=0.90 (`evals/results/retrieval_eval.md`).
+- **Baselines (`dev`, n=20):** `rule_based` accuracy=0.75, faithfulness=1.00, abstention=1.00; `single_agent` accuracy=0.55, faithfulness=1.00, abstention=1.00 (`evals/results/baseline_dev.md`).
+- **Security (`evals/results/security.md`):** Undefended ASR=1.00 (10/10), Defended ASR=0.00 (0/10).
+- **Multi-agent ablations (`dev` & `test`):** *Pending ablation results* (run `python -m evals.run_ablations --split dev` with API keys in `.env`).
 
-## Cost: $0
-Every component uses open-source software or no-credit-card free tiers (configurable in `config/limits.yaml`):
-- **LLMs:** Groq & Google AI Studio (Gemini) free tiers (plus OpenRouter `:free`, Cerebras, NVIDIA NIM planned as failovers) with on-disk caching.
-- **Tracing:** Local JSONL files (primary) + optional Langfuse Cloud Hobby for showcase demos only.
-- **Vector DB & App DB:** Local Postgres + `pgvector` in Docker + `rank_bm25`.
-- **Logs & Metrics:** JSONL logs queried via DuckDB + Prometheus.
-- **CI & Demo Hosting:** GitHub Actions (cached replay only) + Streamlit Community Cloud (replay-only precomputed outputs).
+## Documentation
+- [Deployment Guide](docs/DEPLOY.md)
+- [Demo Script](docs/DEMO_SCRIPT.md)
+- [Interview / Architecture Notes](docs/INTERVIEW.md)
+- [Scenario Audit](docs/scenario_audit.md)
+- [Project State](PROJECT_STATE.md)
