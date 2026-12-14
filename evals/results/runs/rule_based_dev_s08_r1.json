@@ -15,7 +15,7 @@
   "redundant_calls": 4,
   "tokens": 0,
   "requests": 0,
-  "latency_s": 0.0052,
+  "latency_s": 0.0239,
   "errors": [],
   "predicted": {
     "category": "resource_saturation",

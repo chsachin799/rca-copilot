@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T18:06:31.414178+00:00",
+  "generated_at": "2026-12-14T15:56:30.677215+00:00",
   "split": "dev",
   "runs": 1,
   "summaries": [
@@ -8,21 +8,21 @@
       "split": "dev",
       "runs": 1,
       "n_scenarios": 20,
-      "accuracy_mean": 0.9,
+      "accuracy_mean": 0.75,
       "accuracy_std": 0.0,
       "faithfulness_mean": 1.0,
       "faithfulness_std": 0.0,
       "abstention_acc": 1.0,
-      "recall_at_3": 0.7222,
+      "recall_at_3": 0.6111,
       "trajectory_recall": 1.0,
-      "avg_latency_s": 0.0098,
+      "avg_latency_s": 0.0636,
       "total_tokens": 0,
       "total_requests": 0
     }
   ],
   "failure_taxonomy": {
     "rule_based": {
-      "retrieval_miss": 2,
+      "retrieval_miss": 5,
       "wrong_hypothesis": 0,
       "tool_error": 0,
       "hallucinated_evidence": 0,

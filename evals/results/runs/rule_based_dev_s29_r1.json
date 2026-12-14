@@ -15,7 +15,7 @@
   "redundant_calls": 4,
   "tokens": 0,
   "requests": 0,
-  "latency_s": 0.0055,
+  "latency_s": 0.0266,
   "errors": [],
   "predicted": {
     "category": "slow_dependency",

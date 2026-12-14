@@ -15,7 +15,7 @@
   "redundant_calls": 4,
   "tokens": 0,
   "requests": 0,
-  "latency_s": 0.0069,
+  "latency_s": 0.0484,
   "errors": [],
   "predicted": {
     "category": "bad_config_commit",

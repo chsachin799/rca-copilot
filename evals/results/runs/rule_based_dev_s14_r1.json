@@ -2,8 +2,8 @@
   "scenario_id": "s14",
   "fault_type": "bad_config_commit",
   "abstain_expected": false,
-  "exact_accuracy": 1.0,
-  "category_match": 1.0,
+  "exact_accuracy": 0.0,
+  "category_match": 0.0,
   "service_match": 1.0,
   "abstention_correct": 1.0,
   "text_match": 0.0,
@@ -15,14 +15,14 @@
   "redundant_calls": 4,
   "tokens": 0,
   "requests": 0,
-  "latency_s": 0.0149,
+  "latency_s": 0.0699,
   "errors": [],
   "predicted": {
-    "category": "bad_config_commit",
+    "category": "dependency_errors",
     "affected_service": "payment",
     "abstained": false,
     "confidence": 0.75,
-    "root_cause": "Rule-based RCA identified bad_config_commit on payment."
+    "root_cause": "Rule-based RCA identified dependency_errors on payment."
   },
   "expected": {
     "category": "bad_config_commit",

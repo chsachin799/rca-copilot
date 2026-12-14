@@ -2,10 +2,10 @@
 
 | System | Accuracy (mean +/- std) | Faithfulness | Abstention | Recall@3 | Trajectory | Avg Latency (s) | Tokens | Requests |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| rule_based | 0.90 +/- 0.00 | 1.00 | 1.00 | 0.72 | 1.00 | 0.010 | 0 | 0 |
+| rule_based | 0.75 +/- 0.00 | 1.00 | 1.00 | 0.61 | 1.00 | 0.064 | 0 | 0 |
 
 ## Failure Taxonomy
 
 | System | retrieval_miss | wrong_hypothesis | tool_error | hallucinated_evidence | context_overflow | wrong_abstention |
 |---|---:|---:|---:|---:|---:|---:|
-| rule_based | 2 | 0 | 0 | 0 | 0 | 0 |
+| rule_based | 5 | 0 | 0 | 0 | 0 | 0 |

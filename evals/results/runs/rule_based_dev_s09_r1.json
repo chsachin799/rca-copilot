@@ -15,7 +15,7 @@
   "redundant_calls": 4,
   "tokens": 0,
   "requests": 0,
-  "latency_s": 0.0092,
+  "latency_s": 0.2207,
   "errors": [],
   "predicted": {
     "category": "db_pool_exhaustion",

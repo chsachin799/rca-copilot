@@ -15,7 +15,7 @@
   "redundant_calls": 4,
   "tokens": 0,
   "requests": 0,
-  "latency_s": 0.0101,
+  "latency_s": 0.1633,
   "errors": [],
   "predicted": {
     "category": "service_down",
