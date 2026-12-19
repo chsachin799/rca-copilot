@@ -35,3 +35,9 @@ Write in your own words after every phase. This becomes interview gold.
 ## Phase 4 Dev Failure Analysis
 - **Key finding:** On `dev` (`n=20`), `rule_based` (`0.75`) outperformed `single_agent` (`0.55`) and `multi_verifier` (`0.45`). `multi_verifier` abstained on `0/2` dev unanswerable scenarios (`s37`, `s38`) because `verifier_node` (`agents/graph.py` lines 530–532) only abstains on completely healthy traffic, whereas `s37`/`s38` have real latency spikes (`~4s`). `single_agent` abstained on `s37`/`s38` only because it hit `token budget exceeded`.
 - **Other gaps:** `multi_verifier` also suffered from Pydantic JSON/schema errors (`s02`, `s15`, `s24`, `s37`) and `affected_service` / `category` mismatches (`s08`, `s20`, `s30`). See `evals/results/failure_analysis_dev.md`.
+
+## Replay Bleed Bug & v2 Re-Recording
+- **What the bug was:** `scripts/record_replay.py` recorded scenarios sequentially ~5.5 s apart without waiting for Prometheus `[1m]` `rate()` / `histogram_quantile()` rolling windows to clear after `revert_scenario()`.
+- **How it was found:** Auditing `s37`–`s40` (unanswerable scenarios) revealed clean `INFO`-only logs and `0` alerts, but monotonically decaying `gateway` error rates (`21.3% -> 17.3% -> 13.3% -> 11.2%`) and p95 latencies (`4.24s -> 4.06s -> 3.78s -> 0.60s`). A full 40-scenario bleed audit (`docs/replay_bleed_audit.md`) flagged **33 / 40** `v1` snapshots.
+- **Which old numbers are invalid:** All `v1` evaluation numbers in `evals/results/baseline_dev.{md,json}`, `evals/results/ablation_dev.{md,json}`, and `evals/results/failure_analysis_dev.md` are **invalid (v1, contaminated)** and must not be quoted.
+- **Fix:** Added `_wait_prometheus_baseline` (`max_wait_s=95.0`, `poll_s=5.0`, `gateway` `error_rate <= 0.02` and `p95 <= 0.25s`, failing loudly on timeout) pre-injection and post-revert, archived `v1` snapshots to `evals/replay_v1_contaminated/`, and re-recorded all 40 scenarios.

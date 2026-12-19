@@ -29,3 +29,6 @@ tmp/
 Thumbs.db
 .vscode/
 .idea/
+
+eval/replay_v1_contaminated/
+evals/replay_v1_contaminated/

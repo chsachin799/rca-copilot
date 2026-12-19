@@ -256,6 +256,59 @@ def _read_all_service_logs(
     return result
 
 
+def _query_gateway_baseline(client: httpx.Client) -> tuple[float, float]:
+    """Return (gateway_error_rate, gateway_p95_seconds) from Prometheus."""
+    err_res = _prom_query(
+        client,
+        'sum(rate(http_request_errors_total{service="gateway"}[1m])) '
+        '/ clamp_min(sum(rate(http_requests_total{service="gateway"}[1m])), 0.001)',
+    )
+    p95_res = _prom_query(
+        client,
+        "histogram_quantile(0.95, "
+        'sum by (le) (rate(http_request_duration_seconds_bucket{service="gateway"}[1m])))',
+    )
+    gw_err = 0.0
+    if err_res:
+        val = float(err_res[0]["value"][1])
+        gw_err = 0.0 if val != val else val  # NaN -> 0.0
+    gw_p95 = 0.0
+    if p95_res:
+        val = float(p95_res[0]["value"][1])
+        gw_p95 = 0.0 if val != val else val  # NaN -> 0.0
+    return gw_err, gw_p95
+
+
+def _wait_prometheus_baseline(
+    client: httpx.Client,
+    *,
+    max_wait_s: float = 95.0,
+    poll_s: float = 5.0,
+    max_error_rate: float = 0.02,
+    max_p95_s: float = 0.25,
+) -> dict[str, Any]:
+    """Poll Prometheus until gateway error rate and p95 return to baseline, or fail loudly."""
+    start = time.monotonic()
+    deadline = start + max_wait_s
+    gw_err, gw_p95 = _query_gateway_baseline(client)
+    while gw_err > max_error_rate or gw_p95 > max_p95_s:
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"Prometheus baseline not reached within {max_wait_s}s: "
+                f"gateway error_rate={gw_err:.4f} (max {max_error_rate}), "
+                f"p95={gw_p95:.3f}s (max {max_p95_s}s)"
+            )
+        time.sleep(poll_s)
+        gw_err, gw_p95 = _query_gateway_baseline(client)
+    return {
+        "gateway_error_rate": round(gw_err, 6),
+        "gateway_p95_s": round(gw_p95, 6),
+        "waited_s": round(time.monotonic() - start, 2),
+        "max_error_rate": max_error_rate,
+        "max_p95_s": max_p95_s,
+    }
+
+
 def _wait_healthy(client: httpx.Client, timeout_s: float = 20.0) -> None:
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
@@ -287,6 +340,7 @@ def record_scenario(
 
     with httpx.Client() as client:
         _wait_healthy(client, timeout_s=15.0)
+        pre_baseline = _wait_prometheus_baseline(client)
         window_start = datetime.now(UTC)
 
         run_rec = inject_scenario(scenario_id)
@@ -315,6 +369,7 @@ def record_scenario(
             revert_scenario(scenario_id)
 
         _wait_healthy(client, timeout_s=20.0)
+        post_baseline = _wait_prometheus_baseline(client)
 
     logs = _read_all_service_logs(window_start, window_end)
 
@@ -322,6 +377,12 @@ def record_scenario(
     snapshot = {
         "scenario_id": scenario_id,
         "recorded_at": datetime.now(UTC).isoformat(),
+        "metadata": {
+            "baseline_check": {
+                "pre": pre_baseline,
+                "post": post_baseline,
+            }
+        },
         "window": {"start": window_start.isoformat(), "end": window_end.isoformat()},
         "ground_truth": {
             "scenario_id": scenario_id,
