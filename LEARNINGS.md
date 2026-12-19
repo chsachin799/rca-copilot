@@ -30,3 +30,8 @@ Write in your own words after every phase. This becomes interview gold.
 - What failed:
 - How I fixed it:
 - What I would do differently:
+
+
+## Phase 4 Dev Failure Analysis
+- **Key finding:** On `dev` (`n=20`), `rule_based` (`0.75`) outperformed `single_agent` (`0.55`) and `multi_verifier` (`0.45`). `multi_verifier` abstained on `0/2` dev unanswerable scenarios (`s37`, `s38`) because `verifier_node` (`agents/graph.py` lines 530–532) only abstains on completely healthy traffic, whereas `s37`/`s38` have real latency spikes (`~4s`). `single_agent` abstained on `s37`/`s38` only because it hit `token budget exceeded`.
+- **Other gaps:** `multi_verifier` also suffered from Pydantic JSON/schema errors (`s02`, `s15`, `s24`, `s37`) and `affected_service` / `category` mismatches (`s08`, `s20`, `s30`). See `evals/results/failure_analysis_dev.md`.
