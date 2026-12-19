@@ -206,14 +206,24 @@ class FailoverLLMRouter:
         *,
         cache: DiskLLMCache | None = None,
         limits_file: Path = DEFAULT_LIMITS_FILE,
+        pinned_provider: str | None = None,
+        pinned_model: str | None = None,
+        disable_failover: bool = False,
+        max_retries: int = 5,
     ) -> None:
         self.limits = yaml.safe_load(limits_file.read_text(encoding="utf-8")) or {}
         self.cache = cache or DiskLLMCache()
-        self.providers: list[tuple[BaseLLMProvider, dict[str, str]]] = (
-            providers if providers is not None else self._discover_providers()
-        )
+        discovered = providers if providers is not None else self._discover_providers()
+        if pinned_provider:
+            discovered = [pm for pm in discovered if pm[0].provider_name == pinned_provider]
+        self.providers: list[tuple[BaseLLMProvider, dict[str, str]]] = discovered
+        self.pinned_provider = pinned_provider
+        self.pinned_model = pinned_model
+        self.disable_failover = disable_failover
+        self.max_retries = max_retries
         self.request_count = 0
         self.cache_hits = 0
+        self.call_counts: dict[str, int] = {}
 
     def _discover_providers(self) -> list[tuple[BaseLLMProvider, dict[str, str]]]:
         load_dotenv_into_env()
@@ -248,8 +258,14 @@ class FailoverLLMRouter:
                 total += 1000
         return total
 
+    def _record_call(self, resp: LLMResponse) -> None:
+        key = f"{resp.provider}:{resp.model}"
+        self.call_counts[key] = self.call_counts.get(key, 0) + 1
+
     def resolve_model(self, requested_model: str, models_map: dict[str, str]) -> str:
         """Map logical tier ('small'|'large') or explicit model name to provider model."""
+        if self.pinned_model:
+            return self.pinned_model
         if requested_model in models_map:
             return models_map[requested_model]
         return requested_model
@@ -265,10 +281,11 @@ class FailoverLLMRouter:
         cached = self.cache.get(request)
         if cached is not None:
             self.cache_hits += 1
+            self._record_call(cached)
             return cached
 
         ordered_providers = self.providers
-        if request.model == "large" and len(self.providers) > 1:
+        if not self.disable_failover and request.model == "large" and len(self.providers) > 1:
             ordered_providers = sorted(
                 self.providers,
                 key=lambda pm: 0 if pm[0].provider_name == "groq" else 1,
@@ -281,24 +298,58 @@ class FailoverLLMRouter:
             prov_cached = self.cache.get(prov_req)
             if prov_cached is not None:
                 self.cache_hits += 1
+                self._record_call(prov_cached)
                 return prov_cached
 
-            try:
-                resp = provider.generate(prov_req)
-                self.request_count += 1
-                self.cache.put(request, resp)
-                self.cache.put(prov_req, resp)
-                return resp
-            except Exception as exc:  # noqa: BLE001
-                errors.append(f"{provider.provider_name}: {exc}")
-                continue
+            attempts = (self.max_retries + 1) if self.disable_failover else 1
+            for attempt in range(attempts):
+                try:
+                    resp = provider.generate(prov_req)
+                    self.request_count += 1
+                    self._record_call(resp)
+                    self.cache.put(request, resp)
+                    self.cache.put(prov_req, resp)
+                    return resp
+                except Exception as exc:  # noqa: BLE001
+                    err_str = str(exc)
+                    is_429 = "429" in err_str or "rate" in err_str.lower()
+                    if self.disable_failover and is_429 and attempt < self.max_retries:
+                        wait_s = min(60.0, 5.0 * (2**attempt))
+                        time.sleep(wait_s)
+                        continue
+                    errors.append(f"{provider.provider_name}: {exc}")
+                    break
 
         raise QuotaExhaustedError("All LLM providers failed or hit quota: " + " | ".join(errors))
+
+    @staticmethod
+    def _extract_json_payload(text: str) -> str:
+        """Strip markdown code fences and stray leading/trailing text around JSON."""
+        cleaned = strip_json_fences(text).strip()
+        if cleaned.startswith("```"):
+            lines = cleaned.splitlines()
+            if lines and lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].strip().startswith("```"):
+                lines = lines[:-1]
+            cleaned = "\n".join(lines).strip()
+        # Find first '{' or '[' and last '}' or ']'
+        obj_start = cleaned.find("{")
+        arr_start = cleaned.find("[")
+        starts = [i for i in (obj_start, arr_start) if i != -1]
+        if not starts:
+            return cleaned
+        start = min(starts)
+        end_char = "}" if cleaned[start] == "{" else "]"
+        end = cleaned.rfind(end_char)
+        if end > start:
+            return cleaned[start : end + 1]
+        return cleaned
 
     def generate_structured(self, request: LLMRequest, schema: type[T]) -> T:
         """Generate and validate JSON output against `schema` with 1 repair retry."""
         resp = self.generate(request)
-        raw = strip_json_fences(resp.content)
+        raw = self._extract_json_payload(resp.content)
         try:
             return schema.model_validate_json(raw)
         except ValidationError as exc:
@@ -318,4 +369,4 @@ class FailoverLLMRouter:
                 }
             )
             repaired = self.generate(repair_req)
-            return schema.model_validate_json(strip_json_fences(repaired.content))
+            return schema.model_validate_json(self._extract_json_payload(repaired.content))

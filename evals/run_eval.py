@@ -139,6 +139,11 @@ def evaluate_systems(
                     rec = json.loads(run_file.read_text(encoding="utf-8"))
                 else:
                     snap = load_replay_snapshot(sid)
+                    before_counts = (
+                        dict(getattr(llm_client, "call_counts", {}))
+                        if llm_client is not None
+                        else {}
+                    )
                     t0 = time.perf_counter()
                     if custom_runners and sys_name in custom_runners:
                         out = custom_runners[sys_name](sid, retriever)
@@ -164,6 +169,15 @@ def evaluate_systems(
                     rec["system"] = sys_name
                     rec["split"] = split
                     rec["run"] = r_idx
+                    if llm_client is not None and hasattr(llm_client, "call_counts"):
+                        after_counts = dict(llm_client.call_counts)
+                        rec["provider_model_counts"] = {
+                            k: after_counts[k] - before_counts.get(k, 0)
+                            for k in after_counts
+                            if after_counts[k] - before_counts.get(k, 0) > 0
+                        }
+                    else:
+                        rec["provider_model_counts"] = {}
                     run_file.write_text(json.dumps(rec, indent=2), encoding="utf-8")
                 run_records.append(rec)
                 all_records.append(rec)
@@ -192,6 +206,11 @@ def evaluate_systems(
         req_total = sum(int(r["requests"]) for r in all_records)
 
         taxonomy_rows[sys_name] = summarize_failure_taxonomy(all_records)
+        pm_totals: dict[str, int] = {}
+        for r in all_records:
+            for k, v in (r.get("provider_model_counts") or {}).items():
+                pm_totals[k] = pm_totals.get(k, 0) + int(v)
+
         summaries.append(
             {
                 "system": sys_name,
@@ -208,6 +227,7 @@ def evaluate_systems(
                 "avg_latency_s": lat_mean,
                 "total_tokens": tok_total,
                 "total_requests": req_total,
+                "provider_model_counts": pm_totals,
             }
         )
 
@@ -247,6 +267,24 @@ def evaluate_systems(
     for sys_name, counts in taxonomy_rows.items():
         vals = " | ".join(str(counts.get(lbl, 0)) for lbl in FAILURE_LABELS)
         md.append(f"| {sys_name} | {vals} |")
+
+    md.extend(
+        [
+            "",
+            "## Provider / Model Counts",
+            "",
+            "| System | Provider:Model Counts |",
+            "|---|---|",
+        ]
+    )
+    for s in summaries:
+        pm = s.get("provider_model_counts") or {}
+        pm_str = (
+            ", ".join(f"{k}={v}" for k, v in sorted(pm.items()))
+            if pm
+            else "none (0 LLM calls)"
+        )
+        md.append(f"| {s['system']} | {pm_str} |")
 
     (results_dir / out_md_name).write_text("\n".join(md) + "\n", encoding="utf-8")
     return payload

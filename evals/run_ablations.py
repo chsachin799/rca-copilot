@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from agents.graph import MultiAgentConfig, run_multi_agent
-from agents.llm_adapters import FailoverLLMRouter, MissingCredentialsError
+from agents.llm_adapters import DiskLLMCache, FailoverLLMRouter, MissingCredentialsError
 from baselines.rule_based import AgentRunResult, run_rule_based
 from baselines.single_agent import run_single_agent
 from evals.replay_loader import load_split
@@ -44,6 +44,11 @@ def run_ablations(
     out_json_name: str = "ablation_dev.json",
     results_dir: Path = RESULTS_DIR,
     runs_dir: Path = RUNS_DIR,
+    pin_provider: str | None = None,
+    pin_model: str | None = None,
+    disable_failover: bool = False,
+    cache_file: Path | None = None,
+    max_retries: int = 5,
 ) -> dict[str, Any]:
     """Run selected baseline and multi-agent ablation variants with disk cache + resume."""
     selected = systems or DEV_VARIANTS
@@ -61,7 +66,14 @@ def run_ablations(
                 if overwrite or not rf.exists():
                     pending += per
 
-    router = FailoverLLMRouter()
+    cache = DiskLLMCache(cache_file) if cache_file is not None else DiskLLMCache()
+    router = FailoverLLMRouter(
+        cache=cache,
+        pinned_provider=pin_provider,
+        pinned_model=pin_model,
+        disable_failover=disable_failover,
+        max_retries=max_retries,
+    )
     if pending > 0:
         if not router.has_credentials():
             raise MissingCredentialsError(
@@ -73,7 +85,11 @@ def run_ablations(
                 f"Estimated {pending} requests exceeds remaining daily budget "
                 f"({router.remaining_daily_requests()})."
             )
-        print(f"Estimated pending LLM requests (before cache hits): {pending}")
+        est_minutes = pending / 15.0
+        print(
+            f"Estimated pending LLM requests (before cache hits): {pending} "
+            f"(~{est_minutes:.1f} min at 15 RPM)"
+        )
 
     custom_runners = {
         "rule_based": lambda sid, rag: run_rule_based(sid, retriever=rag),
@@ -135,6 +151,11 @@ def main() -> None:
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--out-md", default="ablation_dev.md")
     parser.add_argument("--out-json", default="ablation_dev.json")
+    parser.add_argument("--pin-provider", default=None)
+    parser.add_argument("--pin-model", default=None)
+    parser.add_argument("--disable-failover", action="store_true")
+    parser.add_argument("--cache-file", default=None)
+    parser.add_argument("--max-retries", type=int, default=5)
     args = parser.parse_args()
 
     payload = run_ablations(
@@ -145,6 +166,11 @@ def main() -> None:
         overwrite=args.overwrite,
         out_md_name=args.out_md,
         out_json_name=args.out_json,
+        pin_provider=args.pin_provider,
+        pin_model=args.pin_model,
+        disable_failover=args.disable_failover,
+        cache_file=Path(args.cache_file) if args.cache_file else None,
+        max_retries=args.max_retries,
     )
     for s in payload["summaries"]:
         print(
