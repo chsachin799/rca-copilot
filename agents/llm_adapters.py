@@ -146,25 +146,37 @@ class DiskLLMCache:
                 continue
 
     @staticmethod
-    def make_key(request: LLMRequest) -> str:
+    def make_key(request: LLMRequest, *, run_id: int | str | None = None) -> str:
         payload = {
             "model": request.model,
             "messages": [m.model_dump() for m in request.messages],
             "temperature": request.temperature,
             "max_tokens": request.max_tokens,
+            "run_id": run_id,
         }
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
 
-    def get(self, request: LLMRequest) -> LLMResponse | None:
-        key = self.make_key(request)
+    def get(
+        self,
+        request: LLMRequest,
+        *,
+        run_id: int | str | None = None,
+    ) -> LLMResponse | None:
+        key = self.make_key(request, run_id=run_id)
         hit = self._entries.get(key)
         if hit is None:
             return None
         return hit.model_copy(update={"cached": True})
 
-    def put(self, request: LLMRequest, response: LLMResponse) -> None:
-        key = self.make_key(request)
+    def put(
+        self,
+        request: LLMRequest,
+        response: LLMResponse,
+        *,
+        run_id: int | str | None = None,
+    ) -> None:
+        key = self.make_key(request, run_id=run_id)
         self._entries[key] = response
         self.cache_file.parent.mkdir(parents=True, exist_ok=True)
         rec = {"key": key, "response": response.model_dump()}
@@ -294,6 +306,7 @@ class FailoverLLMRouter:
         self.disable_failover = disable_failover
         self.max_retries = max_retries
         self.min_interval_s = min_interval_s
+        self.run_id: int | str | None = None
         self._last_call_ts: float | None = None
         self.request_count = 0
         self.cache_hits = 0
@@ -352,7 +365,7 @@ class FailoverLLMRouter:
             )
 
         # Check cache using tier/model key first, then provider-specific resolved models
-        cached = self.cache.get(request)
+        cached = self.cache.get(request, run_id=self.run_id)
         if cached is not None:
             self.cache_hits += 1
             self._record_call(cached)
@@ -369,7 +382,7 @@ class FailoverLLMRouter:
         for provider, models_map in ordered_providers:
             resolved_model = self.resolve_model(request.model, models_map)
             prov_req = request.model_copy(update={"model": resolved_model})
-            prov_cached = self.cache.get(prov_req)
+            prov_cached = self.cache.get(prov_req, run_id=self.run_id)
             if prov_cached is not None:
                 self.cache_hits += 1
                 self._record_call(prov_cached)
@@ -387,8 +400,8 @@ class FailoverLLMRouter:
                     resp = provider.generate(prov_req)
                     self.request_count += 1
                     self._record_call(resp)
-                    self.cache.put(request, resp)
-                    self.cache.put(prov_req, resp)
+                    self.cache.put(request, resp, run_id=self.run_id)
+                    self.cache.put(prov_req, resp, run_id=self.run_id)
                     return resp
                 except DailyQuotaExhaustedError:
                     raise

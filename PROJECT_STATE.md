@@ -44,10 +44,23 @@ Repo: https://github.com/chsachin799/rca-copilot
 - Phase 6: Built offline Streamlit replay UI (`ui/app.py`), `evals/ci_eval.py`, `evals/ci_threshold.yaml`, `README.md`, `docs/DEPLOY.md`, `docs/INTERVIEW.md`, and `docs/DEMO_SCRIPT.md`; all 34 tests and `ruff check .` pass.
 
 ## Known issues / blockers
-(none)
+- **v1 results INVALID:** Archived v1 runs (`evals/results/runs_v1_contaminated/` and `evals/results/failure_analysis_dev.md`) are contaminated and must not be used. Clean pinned v2 analysis is in `evals/results/failure_analysis_dev_v2.md`.
+
+## Freeze: `dev-frozen-v2` (2026-12-20)
+> **FREEZE RULE:** No agent code or prompt may change before the held-out `test` split run completes.
+- **Git tag:** `dev-frozen-v2`
+- **Base code commit:** `2aa808fba9a9076144f66b59c14cd3483eb8f5b0`
+- **Pinned provider / model:** `gemini` / `gemini-3.5-flash-lite` (`--disable-failover`, `min_interval_s=6.0`, `max_retries=10`)
+- **Sampling temperature:** `0.0` (cache key now includes `run_id` so `r1`, `r2`, `r3` are independent samples)
+- **File SHA-256 hashes:**
+  - `agents/graph.py`: `54EC9D0F6362BB02D2D90C308E508F5BB4FF19C9A8D31660B88ED4B100399417`
+  - `baselines/single_agent.py`: `59CCAD8A4B736A9226D67EA4659A4483D3E2EB8B8C4556D1AB6691A9A46E2A18`
+  - `config/limits.yaml`: `DC0C861E764BBD4F5C151F0998767A4B7D1491A2DFC2CE293F22935E741FB797`
+- **Finalists for held-out `test` split (4 systems × 3 runs):** `rule_based`, `single_agent`, `multi_no_verifier`, `multi_verifier` (`multi_no_rerank` and `multi_no_context` stay dev-only).
+- **Estimated test requests (4 systems × 3 runs, n=20):** `(0 + 4 + 3 + 4) * 20 * 3 = 660` reqs (~1 day under 1500 req/day cap; actual v2 dev observed `(0+58+59+85)*3 = 606` reqs).
 
 ## Next steps
-1. Run `python -m evals.run_ablations --split dev` (and `--final` x3 on `test`, quota permitting) to populate `evals/results/ablation_dev.{md,json}`.
+1. Run `python -m evals.run_ablations --systems rule_based single_agent multi_no_verifier multi_verifier --split test --runs 3 --final --pin-provider gemini --pin-model gemini-3.5-flash-lite --disable-failover --out-md ablation_test.md --out-json ablation_test.json` (resumable; do not modify code/prompts before completion).
 
 ## Model log (which model did which phase)
 | Phase | Model used | Notes |

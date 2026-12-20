@@ -86,9 +86,10 @@ def run_ablations(
                 f"({router.remaining_daily_requests()})."
             )
         est_minutes = pending / 15.0
+        est_days = max(1, (pending + 1499) // 1500)
         print(
             f"Estimated pending LLM requests (before cache hits): {pending} "
-            f"(~{est_minutes:.1f} min at 15 RPM)"
+            f"(~{est_minutes:.1f} min at 15 RPM, ~{est_days} day(s) under 1500 req/day cap)"
         )
 
     custom_runners = {

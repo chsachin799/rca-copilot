@@ -299,3 +299,56 @@ def test_pinned_429_daily_vs_per_minute(tmp_path, monkeypatch) -> None:
     assert resp.content == "ok"
     assert rpm_calls["n"] == 2
     assert any(s == 12.0 for s in sleeps)
+
+
+def test_check_faithfulness_rejects_fabricated_claim() -> None:
+    from agents.state import EvidenceItem, RCAReport
+    from evals.metrics import check_faithfulness
+    from evals.replay_loader import load_replay_snapshot
+
+    snap = load_replay_snapshot("s01")
+    bad_report = RCAReport(
+        incident_id="s01",
+        root_cause="Synthetic fabricated root cause",
+        category=RootCauseCategory.DB_POOL_EXHAUSTION,
+        affected_service="checkout",
+        evidence=[
+            EvidenceItem(
+                source_type="logs",
+                source_ref="logs:nonexistent_service:deadbeef99",
+                summary="Fabricated log line",
+            )
+        ],
+        suggested_fix="Do nothing",
+        confidence=0.9,
+        abstained=False,
+    )
+    res_bad = check_faithfulness(bad_report, snap)
+    assert res_bad["faithfulness"] == 0.0
+    assert res_bad["hallucinated_refs"] == ["logs:nonexistent_service:deadbeef99"]
+
+    empty_report = bad_report.model_copy(update={"evidence": []})
+    res_empty = check_faithfulness(empty_report, snap)
+    assert res_empty["faithfulness"] == 0.0
+    assert res_empty["hallucinated_refs"] == ["<no_evidence_cited>"]
+
+
+def test_disk_cache_run_id_separates_repeated_runs(tmp_path) -> None:
+    from agents.llm import LLMMessage
+    from agents.llm_adapters import DiskLLMCache
+
+    cache = DiskLLMCache(tmp_path / "run_cache.jsonl")
+    req = LLMRequest(
+        model="gemini-3.5-flash-lite",
+        messages=[LLMMessage(role="user", content="diagnose")],
+        temperature=0.0,
+        max_tokens=128,
+    )
+    resp_r1 = LLMResponse(content="r1", model=req.model, provider="gemini")
+    cache.put(req, resp_r1, run_id=1)
+
+    hit_r1 = cache.get(req, run_id=1)
+    assert hit_r1 is not None and hit_r1.content == "r1" and hit_r1.cached is True
+    assert cache.get(req, run_id=2) is None
+    assert cache.make_key(req, run_id=1) != cache.make_key(req, run_id=2)
+    assert cache.make_key(req, run_id=2) != cache.make_key(req, run_id=3)

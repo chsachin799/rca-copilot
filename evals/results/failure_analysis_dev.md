@@ -1,4 +1,6 @@
-# Dev Split Failure Analysis (`evals/results/failure_analysis_dev.md`)
+# [INVALID — v1 contaminated] Dev Split Failure Analysis (`evals/results/failure_analysis_dev.md`)
+
+> **WARNING — INVALID:** These v1 results are contaminated (cross-provider/unpinned failover, archived in `evals/results/runs_v1_contaminated/`). Do not cite or use for decisions. See `evals/results/failure_analysis_dev_v2.md` for the clean pinned v2 analysis.
 
 Analysis of `evals/results/ablation_dev.{md,json}`, `evals/results/runs/*_dev_*_r1.json`, `.cache/llm_cache.jsonl`, and `agents/graph.py`.
 

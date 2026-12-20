@@ -145,6 +145,8 @@ def evaluate_systems(
                         else {}
                     )
                     t0 = time.perf_counter()
+                    if llm_client is not None and hasattr(llm_client, "run_id"):
+                        llm_client.run_id = r_idx
                     if custom_runners and sys_name in custom_runners:
                         out = custom_runners[sys_name](sid, retriever)
                     else:

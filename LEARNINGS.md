@@ -41,3 +41,9 @@ Write in your own words after every phase. This becomes interview gold.
 - **How it was found:** Auditing `s37`–`s40` (unanswerable scenarios) revealed clean `INFO`-only logs and `0` alerts, but monotonically decaying `gateway` error rates (`21.3% -> 17.3% -> 13.3% -> 11.2%`) and p95 latencies (`4.24s -> 4.06s -> 3.78s -> 0.60s`). A full 40-scenario bleed audit (`docs/replay_bleed_audit.md`) flagged **33 / 40** `v1` snapshots.
 - **Which old numbers are invalid:** All `v1` evaluation numbers in `evals/results/baseline_dev.{md,json}`, `evals/results/ablation_dev.{md,json}`, and `evals/results/failure_analysis_dev.md` are **invalid (v1, contaminated)** and must not be quoted.
 - **Fix:** Added `_wait_prometheus_baseline` (`max_wait_s=95.0`, `poll_s=5.0`, `gateway` `error_rate <= 0.02` and `p95 <= 0.25s`, failing loudly on timeout) pre-injection and post-revert, archived `v1` snapshots to `evals/replay_v1_contaminated/`, and re-recorded all 40 scenarios.
+
+## Dev v2 Freeze & Failure Analysis (2026-12-20)
+- **Clean pinned v2 dev (`gemini-3.5-flash-lite`, n=20):** `rule_based` 0.75 (0/18 false-abst, 0 reqs), `multi_verifier` 0.60 (1/18 false-abst, 85 reqs, 7.08 req/correct), `single_agent` 0.55 (5/18 false-abst, 58 reqs, 5.27 req/correct), `multi_no_context` 0.55 (3/18 false-abst), `multi_no_verifier` 0.50 (0/18 false-abst, 0.00 unanswerable abstention), `multi_no_rerank` 0.50 (1/18 false-abst).
+- **Verifier value:** Adding the verifier lifted unanswerable abstention from 0.00 to 1.00 and accuracy from 0.50 to 0.60 with only 1/18 false abstention (`s10`), whereas `single_agent` over-abstained on 5/18 answerable scenarios.
+- **Faithfulness caveat:** `check_faithfulness` can fail on fabricated `source_ref` or empty evidence (now unit-tested), but checks ref existence rather than semantic entailment.
+- **v1 invalidated:** `evals/results/runs_v1_contaminated/` and `failure_analysis_dev.md` are marked INVALID.
