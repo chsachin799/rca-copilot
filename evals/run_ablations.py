@@ -48,7 +48,7 @@ def run_ablations(
     pin_model: str | None = None,
     disable_failover: bool = False,
     cache_file: Path | None = None,
-    max_retries: int = 5,
+    max_retries: int = 10,
 ) -> dict[str, Any]:
     """Run selected baseline and multi-agent ablation variants with disk cache + resume."""
     selected = systems or DEV_VARIANTS
@@ -155,7 +155,7 @@ def main() -> None:
     parser.add_argument("--pin-model", default=None)
     parser.add_argument("--disable-failover", action="store_true")
     parser.add_argument("--cache-file", default=None)
-    parser.add_argument("--max-retries", type=int, default=5)
+    parser.add_argument("--max-retries", type=int, default=10)
     args = parser.parse_args()
 
     payload = run_ablations(

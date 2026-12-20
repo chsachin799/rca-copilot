@@ -204,3 +204,98 @@ def test_tool_retries_timeout_and_graceful_partial_evidence() -> None:
     assert any("get_traces" in err for err in out.errors)
     assert get_metrics is not None
     assert get_traces is not None
+
+
+def test_pinned_429_daily_vs_per_minute(tmp_path, monkeypatch) -> None:
+    import httpx
+    import pytest
+
+    from agents.llm import LLMMessage
+    from agents.llm_adapters import (
+        DailyQuotaExhaustedError,
+        DiskLLMCache,
+        FailoverLLMRouter,
+        OpenAICompatibleProvider,
+    )
+
+    sleeps: list[float] = []
+    monkeypatch.setattr(time, "sleep", lambda s: sleeps.append(s))
+
+    # 1) Daily quota 429 -> stops immediately with clear message, no retry sleep
+    daily_calls = {"n": 0}
+
+    def daily_handler(_req: httpx.Request) -> httpx.Response:
+        daily_calls["n"] += 1
+        return httpx.Response(
+            429,
+            json={
+                "error": {
+                    "code": 429,
+                    "message": "Quota exceeded for GenerateRequestsPerDayPerProjectPerModel",
+                }
+            },
+        )
+
+    daily_provider = OpenAICompatibleProvider(
+        "gemini",
+        api_key="test-key",
+        base_url="https://example.invalid",
+        transport=httpx.MockTransport(daily_handler),
+    )
+    daily_router = FailoverLLMRouter(
+        providers=[(daily_provider, {"small": "gemini-test"})],
+        cache=DiskLLMCache(tmp_path / "daily_cache.jsonl"),
+        pinned_provider="gemini",
+        disable_failover=True,
+        max_retries=5,
+        min_interval_s=0.0,
+    )
+    req = LLMRequest(model="small", messages=[LLMMessage(role="user", content="hi")])
+    with pytest.raises(DailyQuotaExhaustedError, match="daily quota exhausted, resume tomorrow"):
+        daily_router.generate(req)
+    assert daily_calls["n"] == 1
+    assert sleeps == []
+
+    # 2) Per-minute 429 with retryDelay in body -> retries and honors delay
+    rpm_calls = {"n": 0}
+
+    def rpm_handler(_req: httpx.Request) -> httpx.Response:
+        rpm_calls["n"] += 1
+        if rpm_calls["n"] == 1:
+            return httpx.Response(
+                429,
+                json={
+                    "error": {
+                        "code": 429,
+                        "message": "Rate limit exceeded per minute",
+                        "details": [{"retryDelay": "12s"}],
+                    }
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "model": "gemini-test",
+                "choices": [{"message": {"content": "ok"}}],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            },
+        )
+
+    rpm_provider = OpenAICompatibleProvider(
+        "gemini",
+        api_key="test-key",
+        base_url="https://example.invalid",
+        transport=httpx.MockTransport(rpm_handler),
+    )
+    rpm_router = FailoverLLMRouter(
+        providers=[(rpm_provider, {"small": "gemini-test"})],
+        cache=DiskLLMCache(tmp_path / "rpm_cache.jsonl"),
+        pinned_provider="gemini",
+        disable_failover=True,
+        max_retries=5,
+        min_interval_s=6.0,
+    )
+    resp = rpm_router.generate(req)
+    assert resp.content == "ok"
+    assert rpm_calls["n"] == 2
+    assert any(s == 12.0 for s in sleeps)

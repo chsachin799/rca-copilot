@@ -36,6 +36,70 @@ class QuotaExhaustedError(RuntimeError):
     """Raised when all enabled LLM providers hit rate/daily limits or 429/5xx."""
 
 
+class DailyQuotaExhaustedError(QuotaExhaustedError):
+    """Raised when a provider reports an exhausted daily quota."""
+
+    def __init__(self, message: str = "daily quota exhausted, resume tomorrow") -> None:
+        super().__init__(message)
+
+
+class RateLimitError(QuotaExhaustedError):
+    """Raised when a provider returns HTTP 429 for a transient/per-minute limit."""
+
+    def __init__(self, message: str, *, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+_DAILY_QUOTA_PATTERNS = (
+    re.compile(r"\bper[_\s-]?day\b", re.IGNORECASE),
+    re.compile(r"\bdaily\b", re.IGNORECASE),
+    re.compile(r"PerDay", re.IGNORECASE),
+    re.compile(r"requestsperday", re.IGNORECASE),
+)
+
+_RETRY_DELAY_PATTERNS = (
+    re.compile(r'"retryDelay"\s*:\s*"([0-9]+(?:\.[0-9]+)?)s"', re.IGNORECASE),
+    re.compile(r"retry\s+(?:in|after)\s+([0-9]+(?:\.[0-9]+)?)\s*s", re.IGNORECASE),
+)
+
+
+def is_daily_quota_error(body: str) -> bool:
+    """Return True if a 429 error body indicates a daily quota exhaustion."""
+    if not body:
+        return False
+    return any(pat.search(body) for pat in _DAILY_QUOTA_PATTERNS)
+
+
+def parse_retry_after(
+    headers: httpx.Headers | dict[str, str] | None = None,
+    body: str = "",
+) -> float | None:
+    """Extract retry delay in seconds from Retry-After header or 429 body."""
+    if headers:
+        raw_header = None
+        for key, val in headers.items():
+            if key.lower() == "retry-after":
+                raw_header = val
+                break
+        if raw_header is not None:
+            try:
+                delay = float(str(raw_header).strip())
+                if delay >= 0:
+                    return delay
+            except ValueError:
+                pass
+    if body:
+        for pat in _RETRY_DELAY_PATTERNS:
+            m = pat.search(body)
+            if m:
+                try:
+                    return float(m.group(1))
+                except ValueError:
+                    pass
+    return None
+
+
 def load_dotenv_into_env(env_path: Path = REPO_ROOT / ".env") -> None:
     """Load simple KEY=VALUE lines from .env if present without overriding existing env vars."""
     if not env_path.exists():
@@ -164,7 +228,14 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 with httpx.Client(timeout=self.timeout_s, transport=self._transport) as client:
                     resp = client.post(url, headers=headers, json=body)
                 if resp.status_code == 429:
-                    raise QuotaExhaustedError(f"{self.provider_name} HTTP 429 rate/quota limit")
+                    body_text = resp.text or ""
+                    if is_daily_quota_error(body_text):
+                        raise DailyQuotaExhaustedError("daily quota exhausted, resume tomorrow")
+                    retry_after = parse_retry_after(resp.headers, body_text)
+                    raise RateLimitError(
+                        f"{self.provider_name} HTTP 429 rate/quota limit",
+                        retry_after=retry_after,
+                    )
                 if resp.status_code in (500, 502, 503, 504):
                     raise httpx.HTTPStatusError(
                         f"HTTP {resp.status_code}",
@@ -209,7 +280,8 @@ class FailoverLLMRouter:
         pinned_provider: str | None = None,
         pinned_model: str | None = None,
         disable_failover: bool = False,
-        max_retries: int = 5,
+        max_retries: int = 10,
+        min_interval_s: float = 6.0,
     ) -> None:
         self.limits = yaml.safe_load(limits_file.read_text(encoding="utf-8")) or {}
         self.cache = cache or DiskLLMCache()
@@ -221,6 +293,8 @@ class FailoverLLMRouter:
         self.pinned_model = pinned_model
         self.disable_failover = disable_failover
         self.max_retries = max_retries
+        self.min_interval_s = min_interval_s
+        self._last_call_ts: float | None = None
         self.request_count = 0
         self.cache_hits = 0
         self.call_counts: dict[str, int] = {}
@@ -301,20 +375,43 @@ class FailoverLLMRouter:
                 self._record_call(prov_cached)
                 return prov_cached
 
+            is_pinned = bool(self.disable_failover or self.pinned_provider)
             attempts = (self.max_retries + 1) if self.disable_failover else 1
             for attempt in range(attempts):
+                if is_pinned and self.min_interval_s > 0 and self._last_call_ts is not None:
+                    elapsed = time.monotonic() - self._last_call_ts
+                    if elapsed < self.min_interval_s:
+                        time.sleep(self.min_interval_s - elapsed)
                 try:
+                    self._last_call_ts = time.monotonic()
                     resp = provider.generate(prov_req)
                     self.request_count += 1
                     self._record_call(resp)
                     self.cache.put(request, resp)
                     self.cache.put(prov_req, resp)
                     return resp
+                except DailyQuotaExhaustedError:
+                    raise
                 except Exception as exc:  # noqa: BLE001
                     err_str = str(exc)
-                    is_429 = "429" in err_str or "rate" in err_str.lower()
+                    if is_daily_quota_error(err_str):
+                        raise DailyQuotaExhaustedError(
+                            "daily quota exhausted, resume tomorrow"
+                        ) from exc
+                    is_429 = (
+                        isinstance(exc, RateLimitError)
+                        or "429" in err_str
+                        or "rate" in err_str.lower()
+                    )
                     if self.disable_failover and is_429 and attempt < self.max_retries:
-                        wait_s = min(60.0, 5.0 * (2**attempt))
+                        retry_after = getattr(exc, "retry_after", None)
+                        if retry_after is None:
+                            retry_after = parse_retry_after(None, err_str)
+                        wait_s = (
+                            max(0.0, float(retry_after))
+                            if retry_after is not None
+                            else min(60.0, 5.0 * (2**attempt))
+                        )
                         time.sleep(wait_s)
                         continue
                     errors.append(f"{provider.provider_name}: {exc}")
